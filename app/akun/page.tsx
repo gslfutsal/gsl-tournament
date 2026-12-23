@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient, supabaseSiap } from "@/lib/supabase/server";
 import { keluar } from "../login/actions";
@@ -38,11 +39,16 @@ export default async function Page() {
           {error
             ? "Gagal dibaca. Pastikan SQL skema sudah dijalankan."
             : peran?.length
-              ? peran.map((p) => namaPeran[String(p.role)] ?? String(p.role)).join(", ")
+              ? peran.map((p: { role: string }) => namaPeran[String(p.role)] ?? String(p.role)).join(", ")
               : "Belum diberi peran"}
         </strong>
       </p>
-      <form action={keluar}>
+      {peran?.some((p: { role: string }) => String(p.role) !== "team_manager") && (
+        <Link href="/admin" className="mt-8 mr-3 inline-block rounded bg-merah px-6 py-3.5 font-bold text-white">
+          Buka Dashboard
+        </Link>
+      )}
+      <form action={keluar} className="inline-block">
         <button type="submit" className="mt-8 rounded border-2 border-tinta px-6 py-3 font-bold">
           Keluar
         </button>

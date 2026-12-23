@@ -1,0 +1,2 @@
+Taruh logo resmi GSL di folder ini dengan nama persis: logo-gsl.png
+Logo akan tampil otomatis di bagian atas website setelah Vercel membangun ulang.

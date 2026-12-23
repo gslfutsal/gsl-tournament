@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-merah: #b3121f;
+  --color-merah-tua: #7e0c15;
+  --color-emas: #d4a531;
+  --color-tinta: #17181c;
+  --color-abu: #f7f6f3;
+  --font-isi: var(--font-barlow), sans-serif;
+  --font-judul: var(--font-barlow-condensed), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-barlow), sans-serif;
+  color: #17181c;
+  background: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

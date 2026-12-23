@@ -9,6 +9,7 @@ const menu = [
   { href: "/#daftar", label: "Pendaftaran" },
   { href: "/#berita", label: "Berita" },
   { href: "/#sponsor", label: "Sponsor" },
+  { href: "/login", label: "Masuk" },
 ];
 
 export default function Nav() {

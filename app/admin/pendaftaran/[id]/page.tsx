@@ -24,7 +24,7 @@ export default async function Page({ params, searchParams }: Props) {
     supabase.from("officials").select("*").eq("registration_id", id),
   ]);
   if (!a.data) notFound();
-  const r = a.data;
+  const r: any = a.data;
   const pemain = (b.data ?? []) as Pemain[];
   const official = (c.data ?? []) as Official[];
 

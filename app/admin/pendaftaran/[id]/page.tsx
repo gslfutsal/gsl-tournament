@@ -61,6 +61,9 @@ export default async function Page({ params, searchParams }: Props) {
 
       {pemain.length > 0 && (
         <section className={kotak}>
+          <Link href={`/admin/pendaftaran/${id}/cetak`} className="mb-3 inline-block rounded border-2 border-tinta px-5 py-2.5 font-bold">
+            Cetak susunan pemain
+          </Link>
           <h2 className="font-bold">Pemain ({pemain.length})</h2>
           <ul className="mt-2 divide-y divide-gray-100">
             {pemain.map((p) => (

@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/hapus-foto", "schedule": "0 20 * * *" }]
+}

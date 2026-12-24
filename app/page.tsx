@@ -1,7 +1,9 @@
 import Link from "next/link";
 import TournamentList from "@/components/TournamentList";
 import MatchCenter from "@/components/MatchCenter";
-import { belumDitentukan, namaTampil, site, tournaments } from "@/lib/data";
+import { site } from "@/lib/data";
+import { namaTampil, tanggal } from "@/lib/format";
+import { daftarKompetisi } from "@/lib/tournaments";
 
 const langkah = [
   ["Isi data tim", "Data tim, manajer, dan pemain."],
@@ -12,8 +14,11 @@ const langkah = [
 
 const h2 = "font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl";
 
-export default function Home() {
-  const utama = tournaments[0];
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const items = await daftarKompetisi();
+  const utama = ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
   return (
     <>
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-14 lg:grid-cols-2 lg:py-20">
@@ -41,19 +46,25 @@ export default function Home() {
             <path d="M160 24 A120 120 0 0 0 400 24" />
             <path d="M160 456 A120 120 0 0 1 400 456" />
           </svg>
-          <div className="relative p-7 md:p-12">
-            <p className="font-bold text-[#ffe3a1]">Turnamen unggulan</p>
-            <h2 className="mt-3 font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl">{namaTampil(utama)}</h2>
-            <p className="mt-7 flex flex-wrap justify-between gap-3 border-y-2 border-emas py-4 text-lg font-bold">
-              <span>Target {utama.targetTim} tim</span>
-              <span>{utama.peserta}</span>
-              <span>{utama.durasi}</span>
-            </p>
-            <p className="mt-5">Tanggal: <strong>{belumDitentukan(utama.tanggal)}</strong></p>
-            <p className="mt-1">Venue: <strong>{belumDitentukan(utama.venue)}</strong></p>
-            <Link href={`/tournaments/${utama.slug}`} className="mt-7 block rounded bg-white p-4 text-center font-bold text-merah">
-              Lihat Detail Turnamen
-            </Link>
+          <div className="relative min-h-80 p-7 md:p-12">
+            {utama ? (
+              <>
+                <p className="font-bold text-[#ffe3a1]">Turnamen unggulan</p>
+                <h2 className="mt-3 font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl">{namaTampil(utama)}</h2>
+                <p className="mt-7 flex flex-wrap justify-between gap-3 border-y-2 border-emas py-4 text-lg font-bold">
+                  {utama.team_quota && <span>Kuota {utama.team_quota} tim</span>}
+                  {utama.participant_level && <span>{utama.participant_level}</span>}
+                  {utama.duration_days && <span>{utama.duration_days} hari</span>}
+                </p>
+                <p className="mt-5">Tanggal: <strong>{tanggal(utama)}</strong></p>
+                <p className="mt-1">Venue: <strong>{utama.venue ?? "Belum ditentukan"}</strong></p>
+                <Link href={`/tournaments/${utama.slug}`} className="mt-7 block rounded bg-white p-4 text-center font-bold text-merah">
+                  Lihat Detail Turnamen
+                </Link>
+              </>
+            ) : (
+              <p className="text-xl font-bold">Belum ada turnamen yang diterbitkan.</p>
+            )}
           </div>
         </div>
       </section>
@@ -61,7 +72,7 @@ export default function Home() {
       <section className="bg-abu py-16">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={`${h2} mb-6`}>Daftar turnamen</h2>
-          <TournamentList />
+          <TournamentList items={items} />
         </div>
       </section>
 
@@ -73,7 +84,7 @@ export default function Home() {
       <section id="daftar" className="bg-tinta py-16 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={h2}>Cara mendaftarkan tim</h2>
-          <p className="mt-4 text-gray-300">Pendaftaran online belum dibuka.</p>
+          <p className="mt-4 text-gray-300">Formulir pendaftaran online belum tersedia di website.</p>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {langkah.map(([judul, teks], i) => (
               <li key={judul} className="border-t-4 border-emas pt-4">

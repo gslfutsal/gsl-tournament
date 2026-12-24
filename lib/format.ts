@@ -17,6 +17,8 @@ export type Kompetisi = {
   main_sponsor: string | null;
   kv_path: string | null;
   logo_path: string | null;
+  rules_pdf_path: string | null;
+  lineup_pdf_path: string | null;
   status: "upcoming" | "ongoing" | "finished";
   is_published: boolean;
 };

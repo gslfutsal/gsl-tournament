@@ -4,6 +4,7 @@ import MatchCenter from "@/components/MatchCenter";
 import { site } from "@/lib/data";
 import { namaTampil, tanggal } from "@/lib/format";
 import { daftarKompetisi } from "@/lib/tournaments";
+import { jadwalPublik } from "@/lib/laga";
 
 const langkah = [
   ["Isi data tim", "Data tim, manajer, dan pemain."],
@@ -17,7 +18,7 @@ const h2 = "font-judul text-4xl font-extrabold uppercase leading-none md:text-5x
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const items = await daftarKompetisi();
+  const [items, laga] = await Promise.all([daftarKompetisi(), jadwalPublik()]);
   const utama = ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
   return (
     <>
@@ -78,7 +79,7 @@ export default async function Home() {
 
       <section id="pertandingan" className="mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Pusat pertandingan</h2>
-        <MatchCenter />
+        <MatchCenter laga={laga ?? []} />
       </section>
 
       <section id="daftar" className="bg-tinta py-16 text-white">

@@ -10,6 +10,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const menu = [
     { href: "/admin", label: "Dashboard" },
     ...(superAdmin || peran.includes("event_admin") ? [{ href: "/admin/kompetisi", label: "Kompetisi" }] : []),
+    ...(peran.some((p) => ["super_admin", "registration_admin", "event_admin", "finance_admin"].includes(p))
+      ? [{ href: "/admin/pendaftaran", label: "Pendaftaran" }]
+      : []),
+    ...(superAdmin || peran.includes("finance_admin") ? [{ href: "/admin/rekening", label: "Rekening" }] : []),
     ...(superAdmin
       ? [
           { href: "/admin/pengguna", label: "Pengguna & Peran" },

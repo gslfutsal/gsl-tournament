@@ -120,24 +120,23 @@ export default async function Page({ params, searchParams }: Props) {
       <div className="grid gap-x-6 sm:grid-cols-2">
         {([
           ["peraturan", "Peraturan pertandingan (PDF)", k.rules_pdf_path],
-          ["susunan", "Susunan pemain & official (PDF)", k.lineup_pdf_path],
-        ] as const).map(([jenis, label, path]) => (
+          ["susunan", "File susunan pemain lama (sudah tidak dipakai)", k.lineup_pdf_path],
+        ] as const).filter(([jenis, , path]) => jenis === "peraturan" || path).map(([jenis, label, path]) => (
           <div key={jenis} className={kotak}>
             <h2 className="font-bold">{label}</h2>
-            {jenis === "susunan" && (
-              <p className="mt-2 text-sm text-merah">
-                File ini bisa diunduh siapa saja. Cantumkan hanya nama, nomor punggung, posisi, dan tim. Jangan tanggal lahir, NISN, telepon, atau alamat.
-              </p>
+            {jenis === "susunan" ? (
+              <p className="mt-2 text-sm">Sudah tidak tampil di halaman publik. Hapus file ini.</p>
+            ) : (
+              <form action={kelolaDokumen} className="mt-3">
+                <input type="hidden" name="id" value={k.id} />
+                <input type="hidden" name="jenis" value={jenis} />
+                <label className="block text-sm">
+                  PDF, maksimal 3 MB
+                  <input type="file" name="file" accept="application/pdf" required className="mt-2 block w-full" />
+                </label>
+                <button type="submit" className={`${tombol} mt-4`}>Unggah</button>
+              </form>
             )}
-            <form action={kelolaDokumen} className="mt-3">
-              <input type="hidden" name="id" value={k.id} />
-              <input type="hidden" name="jenis" value={jenis} />
-              <label className="block text-sm">
-                PDF, maksimal 3 MB
-                <input type="file" name="file" accept="application/pdf" required className="mt-2 block w-full" />
-              </label>
-              <button type="submit" className={`${tombol} mt-4`}>Unggah</button>
-            </form>
             {path && (
               <form action={kelolaDokumen} className="mt-3 flex flex-wrap items-center gap-3">
                 <input type="hidden" name="id" value={k.id} />

@@ -8,7 +8,8 @@ type Baris = {
 };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const { supabase, superAdmin } = await wajibStaf();
+  const { supabase, superAdmin, peran } = await wajibStaf();
+  const bolehEkspor = peran.some((p) => ["super_admin", "registration_admin", "event_admin"].includes(p));
   const { status } = await searchParams;
   const pilihan = ["menunggu", "disetujui", "ditolak"];
   let q = supabase
@@ -25,6 +26,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       <h1 className="font-judul text-4xl font-extrabold uppercase">Pendaftaran</h1>
+      {bolehEkspor && (
+        <a href="/admin/pendaftaran/ekspor" className="mt-4 inline-block rounded bg-merah px-6 py-3 font-bold text-white">
+          Download Excel (semua pendaftar)
+        </a>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
         {["", ...pilihan].map((p) => (
           <Link key={p} href={p ? `/admin/pendaftaran?status=${p}` : "/admin/pendaftaran"} className="rounded border border-gray-300 bg-white px-4 py-2.5 font-semibold capitalize">

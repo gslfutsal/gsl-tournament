@@ -153,6 +153,8 @@ export async function hapusKompetisi(f: FormData) {
   const lama = await supabase.from("competitions").select("*").eq("id", id).maybeSingle();
   const d = lama.data;
   const file = [d?.kv_path, d?.logo_path, d?.rules_pdf_path, d?.lineup_pdf_path].filter(Boolean) as string[];
+  const pendaftar = await supabase.from("registrations").select("id").eq("competition_id", id).neq("status", "draf").limit(1);
+  if (pendaftar.data?.length) ke(`${daftar}/${id}`, "adapendaftar");
   // File dihapus dulu, karena izin hapusnya bergantung pada data kompetisi.
   if (file.length) await supabase.storage.from("media").remove(file);
   const { error } = await supabase.from("competitions").delete().eq("id", id);

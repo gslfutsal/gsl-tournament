@@ -9,6 +9,7 @@ const teks: Record<string, string> = {
   jenisfile: "Format file tidak sesuai. Gambar: JPG, PNG, atau WebP. Dokumen: PDF.",
   ditolak: "Anda tidak punya akses untuk mengubah kompetisi ini.",
   gagal: "Gagal. Coba lagi.",
+  adapendaftar: "Kompetisi ini sudah punya pendaftar, jadi tidak bisa dihapus.",
 };
 
 export default function Pesan({ kode }: { kode?: string }) {

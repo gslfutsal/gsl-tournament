@@ -34,7 +34,6 @@ export default async function Page({ params }: Props) {
   ];
   const unduhan = [
     ["Unduh Peraturan Pertandingan", k.rules_pdf_path, `peraturan-${k.slug}.pdf`],
-    ["Unduh Susunan Pemain & Official", k.lineup_pdf_path, `susunan-pemain-${k.slug}.pdf`],
   ].filter(([, path]) => path);
   const h2 = "mt-10 font-judul text-3xl font-extrabold uppercase";
 

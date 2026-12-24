@@ -84,7 +84,10 @@ export default async function Home() {
       <section id="daftar" className="bg-tinta py-16 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={h2}>Cara mendaftarkan tim</h2>
-          <p className="mt-4 text-gray-300">Formulir pendaftaran online belum tersedia di website.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/daftar" className="rounded bg-merah px-6 py-3 font-bold text-white">Daftar Tim</Link>
+            <Link href="/status" className="rounded border-2 border-white px-6 py-2.5 font-bold">Cek Status</Link>
+          </div>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {langkah.map(([judul, teks], i) => (
               <li key={judul} className="border-t-4 border-emas pt-4">

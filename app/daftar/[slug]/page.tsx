@@ -16,11 +16,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <section className="min-h-[60vh] bg-abu py-14">
       <div className="mx-auto max-w-3xl px-5">
-        <h1 className="font-judul text-4xl font-extrabold uppercase">Daftar: {namaTampil(k)}</h1>
+        <h1 className="tanpa-cetak font-judul text-4xl font-extrabold uppercase">Daftar: {namaTampil(k)}</h1>
         {alasan ? (
           <p className="mt-6 rounded-lg bg-white p-6 font-semibold">{alasan}</p>
         ) : (
-          <FormDaftar kompetisiId={k.id} biaya={Number(k.registration_fee)} kategori={kategori} rekening={rekening} />
+          <FormDaftar namaKompetisi={namaTampil(k)} kompetisiId={k.id} biaya={Number(k.registration_fee)} kategori={kategori} rekening={rekening} />
         )}
       </div>
     </section>

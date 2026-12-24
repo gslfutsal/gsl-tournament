@@ -19,6 +19,7 @@ export type Kompetisi = {
   logo_path: string | null;
   rules_pdf_path: string | null;
   lineup_pdf_path: string | null;
+  edit_deadline: string | null;
   status: "upcoming" | "ongoing" | "finished";
   is_published: boolean;
 };

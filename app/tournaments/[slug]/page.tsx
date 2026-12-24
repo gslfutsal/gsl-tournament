@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site } from "@/lib/data";
 import { biaya, namaStatus, namaTampil, tanggal, urlMedia } from "@/lib/format";
@@ -58,6 +59,11 @@ export default async function Page({ params }: Props) {
             </div>
           ))}
         </dl>
+        {k.registration_status === "Dibuka" && k.status !== "finished" && (
+          <Link href={`/daftar/${k.slug}`} className="mt-6 inline-block rounded bg-merah px-8 py-4 font-bold text-white hover:bg-merah-tua">
+            Daftar Tim
+          </Link>
+        )}
         {unduhan.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
             {unduhan.map(([label, path, namaFile]) => (

@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   if (status && pilihan.includes(status)) q = q.eq("status", status);
   const { data, error } = await q;
   if (error) return <p>Data gagal dibaca. Pastikan 06-fase5.sql sudah dijalankan.</p>;
-  const baris = (data ?? []) as Baris[];
+  const baris = (data ?? []) as unknown as Baris[];
 
   return (
     <>

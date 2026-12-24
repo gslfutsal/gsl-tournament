@@ -73,6 +73,10 @@ export default async function Page({ params, searchParams }: Props) {
           )}
         </div>
 
+        <Link href={`/tim/${id}/cetak`} className="mt-6 inline-block rounded border-2 border-tinta bg-white px-6 py-3 font-bold">
+          Cetak susunan pemain
+        </Link>
+
         <h2 className="mt-8 font-judul text-3xl font-extrabold uppercase">Data tim dan pemain</h2>
         {bisaUbah ? (
           <>

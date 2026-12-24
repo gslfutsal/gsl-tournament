@@ -1,0 +1,17 @@
+const teks: Record<string, string> = {
+  tersimpan: "Berhasil disimpan.",
+  dihapus: "Berhasil dihapus.",
+  tidakvalid: "Isian tidak valid. Periksa nama dan angka.",
+  tanggal: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
+  slugganda: "Alamat (slug) itu sudah dipakai kompetisi lain.",
+  kategoriganda: "Nama kategori itu sudah ada.",
+  ukuran: "Pilih gambar berukuran maksimal 3 MB.",
+  jenisfile: "Format gambar harus JPG, PNG, atau WebP.",
+  ditolak: "Anda tidak punya akses untuk mengubah kompetisi ini.",
+  gagal: "Gagal. Coba lagi.",
+};
+
+export default function Pesan({ kode }: { kode?: string }) {
+  if (!kode || !teks[kode]) return null;
+  return <p role="status" className="mt-4 rounded border border-emas bg-white p-3 font-semibold">{teks[kode]}</p>;
+}

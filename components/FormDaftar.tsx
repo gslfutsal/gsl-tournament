@@ -1,0 +1,222 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { createClient } from "@supabase/supabase-js";
+import type { Kategori } from "@/lib/format";
+
+type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
+type Props = { kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
+
+const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
+const kotak = "rounded-lg border border-gray-200 bg-white p-5";
+const urut = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+
+// Foto diperkecil di HP pendaftar sebelum dikirim (sekaligus membuang data lokasi foto).
+async function kecilkan(file: File): Promise<Blob> {
+  const gambar = await createImageBitmap(file).catch(() => null);
+  if (!gambar) throw new Error(`File "${file.name}" bukan gambar yang bisa dibaca. Gunakan JPG atau PNG.`);
+  const skala = Math.min(1, 1280 / Math.max(gambar.width, gambar.height));
+  const kanvas = document.createElement("canvas");
+  kanvas.width = Math.round(gambar.width * skala);
+  kanvas.height = Math.round(gambar.height * skala);
+  const ctx = kanvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+  ctx.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+  const hasil = await new Promise<Blob | null>((ok) => kanvas.toBlob(ok, "image/jpeg", 0.8));
+  if (!hasil || hasil.size > 1024 * 1024) throw new Error(`File "${file.name}" terlalu besar.`);
+  return hasil;
+}
+
+export default function FormDaftar({ kompetisiId, biaya, kategori, rekening }: Props) {
+  const [pemain, setPemain] = useState(urut(10));
+  const [official, setOfficial] = useState<number[]>([]);
+  const [proses, setProses] = useState("");
+  const [galat, setGalat] = useState("");
+  const [nomor, setNomor] = useState("");
+
+  async function kirim(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const t = (n: string) => String(f.get(n) ?? "").trim();
+    setGalat("");
+
+    const players = pemain.map((i) => ({
+      name: t(`p${i}-name`),
+      birth_place: t(`p${i}-birth_place`),
+      birth_date: t(`p${i}-birth_date`),
+      position: t(`p${i}-position`),
+      number: String(Number(t(`p${i}-number`))),
+    }));
+    if (players.filter((p) => p.position === "Kiper").length !== 2) return setGalat("Harus ada tepat 2 kiper.");
+    if (new Set(players.map((p) => p.number)).size !== players.length) return setGalat("Nomor punggung tidak boleh sama.");
+
+    try {
+      setProses("Menyiapkan foto...");
+      const sumber: [string, string][] = [["logo", "logo"]];
+      if (biaya > 0) sumber.push(["bukti", "bukti"]);
+      pemain.forEach((i, n) => sumber.push([`foto-${n + 1}`, `p${i}-foto`], [`kartu-${n + 1}`, `p${i}-kartu`]));
+      const berkas: [string, Blob][] = [];
+      for (const [nama, kolom] of sumber) berkas.push([nama, await kecilkan(f.get(kolom) as File)]);
+
+      const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+        auth: { persistSession: false },
+      });
+      const mulai = await db.rpc("mulai_pendaftaran", { comp: kompetisiId });
+      if (mulai.error) throw new Error(mulai.error.message);
+      const id = mulai.data as string;
+
+      for (let n = 0; n < berkas.length; n++) {
+        setProses(`Mengunggah berkas ${n + 1} dari ${berkas.length}...`);
+        const [nama, isi] = berkas[n];
+        const u = await db.storage.from("pendaftaran").upload(`${id}/${nama}.jpg`, isi, { contentType: "image/jpeg" });
+        if (u.error) throw new Error("Gagal mengunggah berkas. Periksa koneksi lalu coba lagi.");
+      }
+
+      setProses("Mengirim data...");
+      const hasil = await db.rpc("kirim_pendaftaran", {
+        reg: id,
+        data: {
+          school: t("school"),
+          team: t("team"),
+          category: t("category"),
+          manager_name: t("manager_name"),
+          manager_wa: t("manager_wa"),
+          manager_email: t("manager_email"),
+          setuju: f.get("setuju") === "on" ? "true" : "",
+          players,
+          officials: official.map((i) => ({ name: t(`o${i}-name`), role: t(`o${i}-role`), wa: t(`o${i}-wa`) })),
+        },
+      });
+      if (hasil.error) throw new Error(hasil.error.message);
+      setNomor(hasil.data as string);
+    } catch (err) {
+      setGalat(err instanceof Error ? err.message : "Gagal mengirim. Coba lagi.");
+    } finally {
+      setProses("");
+    }
+  }
+
+  if (nomor) {
+    return (
+      <div role="status" className={`${kotak} mt-8 text-center`}>
+        <p className="font-bold">Pendaftaran terkirim dan menunggu verifikasi.</p>
+        <p className="mt-4">Nomor registrasi Anda:</p>
+        <p className="font-judul text-5xl font-extrabold text-merah">{nomor}</p>
+        <p className="mt-4">Simpan atau foto nomor ini. Status bisa dicek dengan nomor ini dan nomor WhatsApp manajer.</p>
+        <Link href="/status" className="mt-5 inline-block rounded bg-merah px-6 py-3 font-bold text-white">Cek status</Link>
+      </div>
+    );
+  }
+
+  const teks = (label: string, name: string, type = "text", extra: Record<string, unknown> = {}) => (
+    <label className="font-semibold">
+      {label}
+      <input name={name} type={type} required className={input} {...extra} />
+    </label>
+  );
+  const foto = (label: string, name: string) => (
+    <label className="font-semibold">
+      {label}
+      <input name={name} type="file" accept="image/*" required className="mt-2 block w-full font-normal" />
+    </label>
+  );
+  const kecil = "min-h-11 rounded border border-gray-300 px-4 font-semibold";
+
+  return (
+    <form onSubmit={kirim} className="mt-8 space-y-6">
+      <fieldset className={`${kotak} grid gap-4 sm:grid-cols-2`}>
+        <legend className="px-1 font-bold">Data tim</legend>
+        {teks("Nama sekolah", "school", "text", { maxLength: 120 })}
+        {teks("Nama tim", "team", "text", { maxLength: 80 })}
+        {kategori.length > 0 && (
+          <label className="font-semibold">
+            Kategori
+            <select name="category" required defaultValue="" className={input}>
+              <option value="" disabled>Pilih kategori</option>
+              {kategori.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+            </select>
+          </label>
+        )}
+        {foto("Logo sekolah atau tim", "logo")}
+      </fieldset>
+
+      <fieldset className={`${kotak} grid gap-4 sm:grid-cols-3`}>
+        <legend className="px-1 font-bold">Manajer tim</legend>
+        {teks("Nama", "manager_name", "text", { maxLength: 100 })}
+        {teks("Nomor WhatsApp", "manager_wa", "tel", { maxLength: 20 })}
+        {teks("Email", "manager_email", "email", { maxLength: 254 })}
+      </fieldset>
+
+      <p className="font-semibold">Pemain: {pemain.length} dari maksimal 15 (minimal 10, termasuk tepat 2 kiper)</p>
+      {pemain.map((i, n) => (
+        <fieldset key={i} className={`${kotak} grid gap-4 sm:grid-cols-2`}>
+          <legend className="px-1 font-bold">Pemain {n + 1}</legend>
+          {teks("Nama lengkap", `p${i}-name`, "text", { maxLength: 100 })}
+          {teks("Tempat lahir", `p${i}-birth_place`, "text", { maxLength: 80 })}
+          {teks("Tanggal lahir", `p${i}-birth_date`, "date", { min: "1990-01-01" })}
+          {teks("Nomor punggung", `p${i}-number`, "number", { min: 1, max: 99 })}
+          <label className="font-semibold">
+            Posisi
+            <select name={`p${i}-position`} defaultValue="Pemain" className={input}>
+              <option>Pemain</option>
+              <option>Kiper</option>
+            </select>
+          </label>
+          {foto("Foto pemain", `p${i}-foto`)}
+          {foto("Kartu pelajar", `p${i}-kartu`)}
+          {pemain.length > 10 && (
+            <button type="button" onClick={() => setPemain(pemain.filter((x) => x !== i))} className={`${kecil} text-merah`}>
+              Hapus pemain ini
+            </button>
+          )}
+        </fieldset>
+      ))}
+      {pemain.length < 15 && (
+        <button type="button" onClick={() => setPemain([...pemain, Math.max(...pemain) + 1])} className={kecil}>+ Tambah pemain</button>
+      )}
+
+      <p className="font-semibold">Official: maksimal 3 orang</p>
+      {official.map((i) => (
+        <fieldset key={i} className={`${kotak} grid gap-4 sm:grid-cols-3`}>
+          <legend className="px-1 font-bold">Official</legend>
+          {teks("Nama", `o${i}-name`, "text", { maxLength: 100 })}
+          {teks("Jabatan", `o${i}-role`, "text", { maxLength: 60 })}
+          {teks("Nomor WhatsApp", `o${i}-wa`, "tel", { maxLength: 20 })}
+          <button type="button" onClick={() => setOfficial(official.filter((x) => x !== i))} className={`${kecil} text-merah`}>Hapus official ini</button>
+        </fieldset>
+      ))}
+      {official.length < 3 && (
+        <button type="button" onClick={() => setOfficial([...official, Math.max(0, ...official) + 1])} className={kecil}>+ Tambah official</button>
+      )}
+
+      <fieldset className={kotak}>
+        <legend className="px-1 font-bold">Pembayaran</legend>
+        {biaya === 0 ? (
+          <p>Pendaftaran gratis.</p>
+        ) : (
+          <>
+            <p>Transfer <strong>Rp{biaya.toLocaleString("id-ID")}</strong> ke salah satu rekening:</p>
+            <ul className="my-3 space-y-2">
+              {rekening.map((r) => (
+                <li key={r.id}>{r.bank_name} <strong>{r.account_number}</strong> a.n. {r.account_holder}</li>
+              ))}
+            </ul>
+            {foto("Bukti transfer (foto atau tangkapan layar)", "bukti")}
+          </>
+        )}
+      </fieldset>
+
+      <label className="flex gap-3">
+        <input type="checkbox" name="setuju" required className="mt-1 h-5 w-5 shrink-0" />
+        <span>Saya menyatakan data ini benar, orang tua atau wali setiap peserta di bawah umur sudah menyetujui pendaftaran, dan data boleh dipakai panitia untuk keperluan turnamen ini.</span>
+      </label>
+      {galat && <p role="alert" className="rounded border border-merah bg-white p-3 font-semibold text-merah">{galat}</p>}
+      {proses && <p role="status" className="font-semibold">{proses}</p>}
+      <button type="submit" disabled={Boolean(proses)} className="w-full rounded bg-merah px-6 py-4 font-bold text-white disabled:opacity-60">
+        Kirim pendaftaran
+      </button>
+    </form>
+  );
+}

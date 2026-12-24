@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibStaf } from "@/lib/auth";
-import { hapusPendaftaran, putuskan, putuskanBayar } from "../actions";
+import { hapusPendaftaran, hubungkan, putuskan, putuskanBayar } from "../actions";
 
-type Pemain = { id: string; idx: number; name: string; birth_place: string; birth_date: string; position: string; number: number };
+type Pemain = { id: string; idx: number; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
 type Official = { id: string; name: string; role: string; wa: string };
 
 const kotak = "mt-6 rounded-lg border border-gray-200 bg-white p-5";
@@ -29,11 +29,15 @@ export default async function Page({ params, searchParams }: Props) {
   const official = (c.data ?? []) as Official[];
 
   // Tautan sementara (10 menit). Hanya muncul bila akun ini berhak melihat berkasnya.
-  const nama = ["logo", "bukti", ...pemain.flatMap((p) => [`foto-${p.idx}`, `kartu-${p.idx}`])];
+  const berkas: [string, string][] = [
+    ["logo", r.logo_file ?? `${id}/logo.jpg`],
+    ["bukti", r.bukti_file ?? `${id}/bukti.jpg`],
+    ...pemain.flatMap((p): [string, string][] => [[`foto-${p.idx}`, p.foto_path], [`kartu-${p.idx}`, p.kartu_path]]),
+  ];
   const tautan: Record<string, string> = {};
   await Promise.all(
-    nama.map(async (n) => {
-      const s = await supabase.storage.from("pendaftaran").createSignedUrl(`${id}/${n}.jpg`, 600);
+    berkas.map(async ([n, path]) => {
+      const s = await supabase.storage.from("pendaftaran").createSignedUrl(path, 600);
       if (s.data) tautan[n] = s.data.signedUrl;
     }),
   );
@@ -75,6 +79,16 @@ export default async function Page({ params, searchParams }: Props) {
           {official.map((o) => <p key={o.id}>{o.name} · {o.role} · {o.wa}</p>)}
         </section>
       )}
+
+      <form action={hubungkan} className={kotak}>
+        <input type="hidden" name="id" value={id} />
+        <strong>Akun Team Manager</strong>
+        <p className="mt-1">{r.manager_user_id ? "Akun sudah terhubung." : `Buat akun dengan email ${r.manager_email} di Supabase, lalu hubungkan.`}</p>
+        {r.changed_at && <p className="mt-1 text-sm">Terakhir diubah manajer: {new Date(r.changed_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p>}
+        <button type="submit" name="aksi" value={r.manager_user_id ? "putus" : "hubung"} className={`${tombol} mt-3`}>
+          {r.manager_user_id ? "Putuskan akun" : "Hubungkan akun"}
+        </button>
+      </form>
 
       {r.payment_status !== "gratis" && (
         <form action={putuskanBayar} className={`${kotak} flex flex-wrap items-center gap-2`}>

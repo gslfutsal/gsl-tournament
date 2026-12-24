@@ -31,6 +31,10 @@ export default async function Page({ params }: Props) {
     ["Biaya pendaftaran", biaya(k)],
     ["Status pendaftaran", k.registration_status ?? "Belum diumumkan"],
   ];
+  const unduhan = [
+    ["Unduh Peraturan Pertandingan", k.rules_pdf_path, `peraturan-${k.slug}.pdf`],
+    ["Unduh Susunan Pemain & Official", k.lineup_pdf_path, `susunan-pemain-${k.slug}.pdf`],
+  ].filter(([, path]) => path);
   const h2 = "mt-10 font-judul text-3xl font-extrabold uppercase";
 
   return (
@@ -54,6 +58,15 @@ export default async function Page({ params }: Props) {
             </div>
           ))}
         </dl>
+        {unduhan.length > 0 && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {unduhan.map(([label, path, namaFile]) => (
+              <a key={label} href={`${urlMedia(path)}?download=${namaFile}`} className="rounded bg-merah px-6 py-3 font-bold text-white hover:bg-merah-tua">
+                {label} (PDF)
+              </a>
+            ))}
+          </div>
+        )}
         {kategori.length > 0 && (
           <>
             <h2 className={h2}>Kategori</h2>

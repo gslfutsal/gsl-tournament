@@ -10,7 +10,7 @@ type Catatan = {
 };
 type Profil = { id: string; email: string | null };
 
-const aksi: Record<string, string> = { INSERT: "Menambah", UPDATE: "Mengubah", DELETE: "Menghapus" };
+const aksi: Record<string, string> = { EKSPOR: "Unduh", INSERT: "Menambah", UPDATE: "Mengubah", DELETE: "Menghapus" };
 const objek: Record<string, string> = { competitions: "kompetisi", categories: "kategori", user_roles: "peran", registrations: "pendaftaran", bank_accounts: "rekening" };
 
 export default async function Page() {

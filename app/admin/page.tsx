@@ -41,9 +41,6 @@ export default async function Page() {
           </div>
         ))}
       </dl>
-      <p className="mt-6 text-gray-700">
-        Ringkasan pertandingan ditambahkan setelah fiturnya dibuat.
-      </p>
     </>
   );
 }

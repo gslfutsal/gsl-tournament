@@ -5,20 +5,22 @@ import { useState, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { Kategori } from "@/lib/format";
 import { kecilkan } from "@/lib/gambar";
+import LembarPemain, { type DataLembar } from "@/components/LembarPemain";
+import TombolCetak from "@/components/TombolCetak";
 
 type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
-type Props = { kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
+type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
 const kotak = "rounded-lg border border-gray-200 bg-white p-5";
 const urut = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-export default function FormDaftar({ kompetisiId, biaya, kategori, rekening }: Props) {
+export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori, rekening }: Props) {
   const [pemain, setPemain] = useState(urut(10));
   const [official, setOfficial] = useState<number[]>([]);
   const [proses, setProses] = useState("");
   const [galat, setGalat] = useState("");
-  const [nomor, setNomor] = useState("");
+  const [lembar, setLembar] = useState<DataLembar | null>(null);
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -74,7 +76,22 @@ export default function FormDaftar({ kompetisiId, biaya, kategori, rekening }: P
         },
       });
       if (hasil.error) throw new Error(hasil.error.message);
-      setNomor(hasil.data as string);
+      const gambar = new Map(berkas.map(([nama, isi]) => [nama, URL.createObjectURL(isi)]));
+      setLembar({
+        nomor: hasil.data as string,
+        kompetisi: namaKompetisi,
+        kategori: kategori.find((k) => k.id === t("category"))?.name,
+        sekolah: t("school"),
+        tim: t("team"),
+        manajer: t("manager_name"),
+        logo: gambar.get("logo"),
+        pemain: players.map((p, n) => ({
+          nama: p.name, nomor: p.number, posisi: p.position, tempat: p.birth_place, lahir: p.birth_date,
+          foto: gambar.get(`foto-${n + 1}`),
+        })),
+        official: official.map((i) => ({ nama: t(`o${i}-name`), jabatan: t(`o${i}-role`) })),
+      });
+      window.scrollTo(0, 0);
     } catch (err) {
       setGalat(err instanceof Error ? err.message : "Gagal mengirim. Coba lagi.");
     } finally {
@@ -82,15 +99,24 @@ export default function FormDaftar({ kompetisiId, biaya, kategori, rekening }: P
     }
   }
 
-  if (nomor) {
+  if (lembar) {
     return (
-      <div role="status" className={`${kotak} mt-8 text-center`}>
-        <p className="font-bold">Pendaftaran terkirim dan menunggu verifikasi.</p>
-        <p className="mt-4">Nomor registrasi Anda:</p>
-        <p className="font-judul text-5xl font-extrabold text-merah">{nomor}</p>
-        <p className="mt-4">Simpan atau foto nomor ini. Status bisa dicek dengan nomor ini dan nomor WhatsApp manajer.</p>
-        <Link href="/status" className="mt-5 inline-block rounded bg-merah px-6 py-3 font-bold text-white">Cek status</Link>
-      </div>
+      <>
+        <div role="status" className={`${kotak} tanpa-cetak mt-8 text-center`}>
+          <p className="font-bold">Pendaftaran terkirim dan menunggu verifikasi.</p>
+          <p className="mt-4">Nomor registrasi Anda:</p>
+          <p className="font-judul text-5xl font-extrabold text-merah">{lembar.nomor}</p>
+          <p className="mt-4">Simpan nomor ini. Status bisa dicek dengan nomor ini dan nomor WhatsApp manajer.</p>
+          <p className="mt-4 font-bold">Cetak atau simpan PDF daftar pemain SEKARANG, lalu serahkan saat Technical Meeting. Lembar ini hilang kalau halaman ditutup.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <TombolCetak />
+            <Link href="/status" target="_blank" className="rounded border-2 border-tinta px-6 py-3 font-bold">Cek status</Link>
+          </div>
+        </div>
+        <div className={`${kotak} mt-6`}>
+          <LembarPemain d={lembar} />
+        </div>
+      </>
     );
   }
 

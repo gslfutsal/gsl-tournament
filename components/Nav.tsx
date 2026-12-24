@@ -5,7 +5,7 @@ import { useState } from "react";
 
 const menu = [
   { href: "/tournaments", label: "Turnamen" },
-  { href: "/#pertandingan", label: "Jadwal & Hasil" },
+  { href: "/jadwal", label: "Jadwal & Hasil" },
   { href: "/daftar", label: "Pendaftaran" },
   { href: "/#berita", label: "Berita" },
   { href: "/#sponsor", label: "Sponsor" },

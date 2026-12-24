@@ -111,12 +111,48 @@ export async function unggahGambar(f: FormData) {
   ke(halaman, "tersimpan");
 }
 
+const dokumen = { peraturan: "rules_pdf_path", susunan: "lineup_pdf_path" } as const;
+
+export async function kelolaDokumen(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const id = String(f.get("id") ?? "");
+  const jenis = String(f.get("jenis") ?? "");
+  if (!uuid.test(id) || (jenis !== "peraturan" && jenis !== "susunan")) ke(daftar, "tidakvalid");
+  const halaman = `${daftar}/${id}`;
+  const kolom = dokumen[jenis as keyof typeof dokumen];
+  const hapus = f.get("aksi") === "hapus";
+
+  const lama = await supabase.from("competitions").select("rules_pdf_path,lineup_pdf_path").eq("id", id).maybeSingle();
+  if (!lama.data) ke(halaman, "ditolak");
+
+  let path: string | null = null;
+  if (!hapus) {
+    const file = f.get("file");
+    if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024) ke(halaman, "ukuran");
+    const awal = await (file as File).slice(0, 5).text();
+    if (awal !== "%PDF-") ke(halaman, "jenisfile");
+    path = `${id}/${jenis}-${Date.now()}.pdf`;
+    const unggah = await supabase.storage.from("media").upload(path, file as File, { contentType: "application/pdf" });
+    if (unggah.error) ke(halaman, "gagal");
+  }
+
+  const hasil = await supabase.from("competitions").update({ [kolom]: path }).eq("id", id).select("id");
+  if (hasil.error || !hasil.data?.length) {
+    if (path) await supabase.storage.from("media").remove([path]);
+    ke(halaman, "ditolak");
+  }
+  const bekas = lama.data?.[kolom];
+  if (bekas) await supabase.storage.from("media").remove([bekas]);
+  ke(halaman, hapus ? "dihapus" : "tersimpan");
+}
+
 export async function hapusKompetisi(f: FormData) {
   const { supabase } = await wajibSuperAdmin();
   const id = String(f.get("id") ?? "");
   if (!uuid.test(id) || f.get("yakin") !== "on") ke(daftar, "tidakvalid");
-  const lama = await supabase.from("competitions").select("kv_path,logo_path").eq("id", id).maybeSingle();
-  const file = [lama.data?.kv_path, lama.data?.logo_path].filter(Boolean) as string[];
+  const lama = await supabase.from("competitions").select("*").eq("id", id).maybeSingle();
+  const d = lama.data;
+  const file = [d?.kv_path, d?.logo_path, d?.rules_pdf_path, d?.lineup_pdf_path].filter(Boolean) as string[];
   // File dihapus dulu, karena izin hapusnya bergantung pada data kompetisi.
   if (file.length) await supabase.storage.from("media").remove(file);
   const { error } = await supabase.from("competitions").delete().eq("id", id);

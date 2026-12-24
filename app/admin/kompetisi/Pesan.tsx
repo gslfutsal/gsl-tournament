@@ -5,8 +5,8 @@ const teks: Record<string, string> = {
   tanggal: "Tanggal selesai tidak boleh sebelum tanggal mulai.",
   slugganda: "Alamat (slug) itu sudah dipakai kompetisi lain.",
   kategoriganda: "Nama kategori itu sudah ada.",
-  ukuran: "Pilih gambar berukuran maksimal 3 MB.",
-  jenisfile: "Format gambar harus JPG, PNG, atau WebP.",
+  ukuran: "Pilih file berukuran maksimal 3 MB.",
+  jenisfile: "Format file tidak sesuai. Gambar: JPG, PNG, atau WebP. Dokumen: PDF.",
   ditolak: "Anda tidak punya akses untuk mengubah kompetisi ini.",
   gagal: "Gagal. Coba lagi.",
 };

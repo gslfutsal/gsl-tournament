@@ -44,6 +44,7 @@ export async function simpanKompetisi(f: FormData) {
     start_date: teks(f, "start_date", 10),
     end_date: teks(f, "end_date", 10),
     venue: teks(f, "venue"),
+    edit_deadline: teks(f, "edit_deadline", 10),
     registration_fee: angka(f, "registration_fee", 0),
     registration_status: teks(f, "registration_status"),
     match_format: teks(f, "match_format"),

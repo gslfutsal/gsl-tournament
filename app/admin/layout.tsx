@@ -6,9 +6,10 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false }
 export const dynamic = "force-dynamic";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { superAdmin } = await wajibStaf();
+  const { superAdmin, peran } = await wajibStaf();
   const menu = [
     { href: "/admin", label: "Dashboard" },
+    ...(superAdmin || peran.includes("event_admin") ? [{ href: "/admin/kompetisi", label: "Kompetisi" }] : []),
     ...(superAdmin
       ? [
           { href: "/admin/pengguna", label: "Pengguna & Peran" },

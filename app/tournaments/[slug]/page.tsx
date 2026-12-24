@@ -63,6 +63,9 @@ export default async function Page({ params }: Props) {
             Daftar Tim
           </Link>
         )}
+        <div className="mt-4">
+          <Link href={`/jadwal?k=${k.slug}`} className="font-semibold text-merah underline">Jadwal, hasil, dan top skor</Link>
+        </div>
         {unduhan.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
             {unduhan.map(([label, path, namaFile]) => (

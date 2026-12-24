@@ -1,0 +1,148 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { wajibStaf } from "@/lib/auth";
+import { formatLaga, statusDaftar, urlMedia, type Kategori, type Kompetisi } from "@/lib/format";
+import { hapusKompetisi, simpanKompetisi, tambahKategori, ubahKategori, unggahGambar } from "../actions";
+import Pesan from "../Pesan";
+
+const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
+const kotak = "mt-6 rounded-lg border border-gray-200 bg-white p-5";
+const tombol = "rounded bg-merah px-6 py-3 font-bold text-white";
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ pesan?: string }> };
+
+export default async function Page({ params, searchParams }: Props) {
+  const { supabase, userId, superAdmin } = await wajibStaf();
+  const { id } = await params;
+  const { pesan } = await searchParams;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  if (!superAdmin) {
+    const izin = await supabase
+      .from("user_roles").select("id")
+      .eq("user_id", userId).eq("role", "event_admin").eq("competition_id", id);
+    if (!izin.data?.length) redirect("/admin");
+  }
+  const [a, b] = await Promise.all([
+    supabase.from("competitions").select("*").eq("id", id).maybeSingle(),
+    supabase.from("categories").select("id,name,team_quota").eq("competition_id", id).order("name"),
+  ]);
+  if (!a.data) notFound();
+  const k = a.data as Kompetisi;
+  const kategori = (b.data ?? []) as Kategori[];
+
+  const isian = (label: string, name: keyof Kompetisi, type = "text", min?: number) => (
+    <label className="font-semibold">
+      {label}
+      <input name={name} type={type} min={min} defaultValue={String(k[name] ?? "")} className={input} />
+    </label>
+  );
+  const pilih = (label: string, name: keyof Kompetisi, opsi: string[]) => (
+    <label className="font-semibold">
+      {label}
+      <select name={name} defaultValue={String(k[name] ?? "")} className={input}>
+        <option value="">Belum ditentukan</option>
+        {opsi.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    </label>
+  );
+
+  return (
+    <>
+      <Link href="/admin/kompetisi" className="font-semibold text-merah">← Semua kompetisi</Link>
+      <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">{k.name}</h1>
+      <Pesan kode={pesan} />
+      {k.is_published && (
+        <Link href={`/tournaments/${k.slug}`} className="mt-3 inline-block font-semibold text-merah underline">
+          Lihat halaman publik
+        </Link>
+      )}
+
+      <form key={JSON.stringify(k)} action={simpanKompetisi} className={`${kotak} grid gap-4 sm:grid-cols-2`}>
+        <input type="hidden" name="id" value={k.id} />
+        {isian("Nama kompetisi", "name")}
+        {isian("Alamat halaman (slug)", "slug")}
+        {isian("Cabang olahraga", "sport")}
+        {isian("Tingkat peserta", "participant_level")}
+        {isian("Kuota tim", "team_quota", "number", 1)}
+        {isian("Durasi (hari)", "duration_days", "number", 1)}
+        {isian("Tanggal mulai", "start_date", "date")}
+        {isian("Tanggal selesai", "end_date", "date")}
+        {isian("Lokasi / venue", "venue")}
+        {isian("Biaya pendaftaran (Rp, angka saja)", "registration_fee", "number", 0)}
+        {pilih("Status pendaftaran", "registration_status", statusDaftar)}
+        {pilih("Format pertandingan", "match_format", formatLaga)}
+        {isian("Sponsor utama (naming rights)", "main_sponsor")}
+        <label className="font-semibold">
+          Status kompetisi
+          <select name="status" defaultValue={k.status} className={input}>
+            <option value="upcoming">Akan datang</option>
+            <option value="ongoing">Berlangsung</option>
+            <option value="finished">Selesai</option>
+          </select>
+        </label>
+        <label className="font-semibold sm:col-span-2">
+          Deskripsi
+          <textarea name="description" rows={4} defaultValue={k.description ?? ""} className={input} />
+        </label>
+        <label className="font-semibold sm:col-span-2">
+          Peraturan
+          <textarea name="rules" rows={8} defaultValue={k.rules ?? ""} className={input} />
+        </label>
+        <label className="flex items-center gap-3 font-semibold sm:col-span-2">
+          <input type="checkbox" name="is_published" defaultChecked={k.is_published} className="h-5 w-5" />
+          Terbitkan (tampil untuk publik)
+        </label>
+        <button type="submit" className={`${tombol} sm:col-span-2`}>Simpan</button>
+      </form>
+
+      <div className="grid gap-x-6 sm:grid-cols-2">
+        {([["kv", "KV potret 4:5", k.kv_path], ["logo", "Logo kompetisi", k.logo_path]] as const).map(([jenis, label, path]) => (
+          <form key={jenis} action={unggahGambar} className={kotak}>
+            <input type="hidden" name="id" value={k.id} />
+            <input type="hidden" name="jenis" value={jenis} />
+            <h2 className="font-bold">{label}</h2>
+            {path && <img src={urlMedia(path)!} alt={label} className="mt-3 max-h-60 w-auto" />}
+            <label className="mt-3 block text-sm">
+              JPG, PNG, atau WebP, maksimal 3 MB
+              <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="mt-2 block w-full" />
+            </label>
+            <button type="submit" className={`${tombol} mt-4`}>Unggah</button>
+          </form>
+        ))}
+      </div>
+
+      <section className={kotak}>
+        <h2 className="font-bold">Kategori</h2>
+        {kategori.map((c) => (
+          <form key={`${c.id}-${c.name}-${c.team_quota}`} action={ubahKategori} className="mt-3 flex flex-wrap gap-2 border-b border-gray-100 pb-3">
+            <input type="hidden" name="id" value={k.id} />
+            <input type="hidden" name="kategori" value={c.id} />
+            <input name="name" aria-label="Nama kategori" defaultValue={c.name} required className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2" />
+            <input name="team_quota" aria-label="Kuota tim" type="number" min={1} defaultValue={c.team_quota ?? ""} placeholder="Kuota" className="w-24 rounded border border-gray-300 px-3 py-2" />
+            <button type="submit" name="aksi" value="simpan" className="min-h-11 rounded border border-gray-300 px-4 font-semibold">Simpan</button>
+            <button type="submit" name="aksi" value="hapus" className="min-h-11 rounded border border-gray-300 px-4 font-semibold text-merah">Hapus</button>
+          </form>
+        ))}
+        <form action={tambahKategori} className="mt-4 flex flex-wrap gap-2">
+          <input type="hidden" name="id" value={k.id} />
+          <input name="name" aria-label="Kategori baru" placeholder="Kategori baru" required className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2" />
+          <input name="team_quota" aria-label="Kuota tim kategori baru" type="number" min={1} placeholder="Kuota" className="w-24 rounded border border-gray-300 px-3 py-2" />
+          <button type="submit" className={tombol}>Tambah</button>
+        </form>
+      </section>
+
+      {superAdmin && (
+        <form action={hapusKompetisi} className={kotak}>
+          <input type="hidden" name="id" value={k.id} />
+          <label className="flex items-center gap-3">
+            <input type="checkbox" name="yakin" required className="h-5 w-5" />
+            Saya yakin ingin menghapus kompetisi ini beserta kategorinya
+          </label>
+          <button type="submit" className="mt-4 rounded border-2 border-merah px-6 py-3 font-bold text-merah">Hapus kompetisi</button>
+        </form>
+      )}
+    </>
+  );
+}

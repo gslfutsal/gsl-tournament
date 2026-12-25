@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 export type Gol = { sisi: "a" | "b"; nomor: number; nama: string; jumlah: number };
 export type Laga = {
-  id: string; kompetisi: string; slug: string; babak: string; waktu: string;
+  id: string; kompetisi: string; slug: string; babak: string; slot: number | null; waktu: string | null;
   status: "terjadwal" | "berlangsung" | "selesai";
   id_a: string | null; id_b: string | null; tim_a: string | null; tim_b: string | null;
   skor_a: number | null; skor_b: number | null; pen_a: number | null; pen_b: number | null;
@@ -12,11 +12,11 @@ export type TimLaga = { id: string; nama: string; sekolah: string; status: strin
 
 export const babak = ["32 besar", "16 besar", "Perempat final", "Semifinal", "Perebutan juara 3", "Final", "Penyisihan grup / liga"];
 
-export const waktuWib = (w: string) =>
-  `${new Date(w).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB`;
+export const waktuWib = (w: string | null) =>
+  !w ? "Jadwal belum ditentukan" : `${new Date(w).toLocaleString("id-ID", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB`;
 
 // Nilai untuk <input type="datetime-local">, dalam WIB
-export const keInput = (w: string) => new Date(new Date(w).getTime() + 7 * 3600_000).toISOString().slice(0, 16);
+export const keInput = (w: string | null) => (w ? new Date(new Date(w).getTime() + 7 * 3600_000).toISOString().slice(0, 16) : "");
 
 export async function jadwalPublik(): Promise<Laga[] | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

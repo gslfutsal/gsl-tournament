@@ -7,6 +7,7 @@ import type { Kategori } from "@/lib/format";
 import { kecilkan } from "@/lib/gambar";
 import LembarPemain, { type DataLembar } from "@/components/LembarPemain";
 import TombolCetak from "@/components/TombolCetak";
+import Captcha from "@/components/Captcha";
 
 type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
 type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
@@ -20,6 +21,8 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
   const [official, setOfficial] = useState<number[]>([]);
   const [proses, setProses] = useState("");
   const [galat, setGalat] = useState("");
+  const [token, setToken] = useState("");
+  const [ulang, setUlang] = useState(0);
   const [lembar, setLembar] = useState<DataLembar | null>(null);
 
   async function kirim(e: FormEvent<HTMLFormElement>) {
@@ -37,6 +40,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
     }));
     if (players.filter((p) => p.position === "Kiper").length !== 2) return setGalat("Harus ada tepat 2 kiper.");
     if (new Set(players.map((p) => p.number)).size !== players.length) return setGalat("Nomor punggung tidak boleh sama.");
+    if (!token) return setGalat("Selesaikan verifikasi CAPTCHA dulu.");
 
     try {
       setProses("Menyiapkan foto...");
@@ -49,9 +53,13 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
       const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
         auth: { persistSession: false },
       });
-      const mulai = await db.rpc("mulai_pendaftaran", { comp: kompetisiId });
-      if (mulai.error) throw new Error(mulai.error.message);
-      const id = mulai.data as string;
+      // CAPTCHA diperiksa di server; token hanya sekali pakai.
+      const mulai = await fetch("/api/daftar", { method: "POST", body: JSON.stringify({ comp: kompetisiId, token }) });
+      const jawab = (await mulai.json().catch(() => null)) as { id?: string; galat?: string } | null;
+      setToken("");
+      setUlang((n) => n + 1);
+      if (!mulai.ok || !jawab?.id) throw new Error(jawab?.galat ?? "Gagal memulai pendaftaran. Coba lagi.");
+      const id = jawab.id;
 
       for (let n = 0; n < berkas.length; n++) {
         setProses(`Mengunggah berkas ${n + 1} dari ${berkas.length}...`);
@@ -222,6 +230,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
         <input type="checkbox" name="setuju" required className="mt-1 h-5 w-5 shrink-0" />
         <span>Saya menyatakan data ini benar, orang tua atau wali setiap peserta di bawah umur sudah menyetujui pendaftaran, dan data boleh dipakai panitia untuk keperluan turnamen ini.</span>
       </label>
+      <Captcha key={ulang} onToken={setToken} />
       {galat && <p role="alert" className="rounded border border-merah bg-white p-3 font-semibold text-merah">{galat}</p>}
       {proses && <p role="status" className="font-semibold">{proses}</p>}
       <button type="submit" disabled={Boolean(proses)} className="w-full rounded bg-merah px-6 py-4 font-bold text-white disabled:opacity-60">

@@ -2,9 +2,11 @@ import Link from "next/link";
 import TournamentList from "@/components/TournamentList";
 import MatchCenter from "@/components/MatchCenter";
 import { site } from "@/lib/data";
-import { namaTampil, tanggal } from "@/lib/format";
+import { namaTampil, tanggal, urlMedia } from "@/lib/format";
 import { daftarKompetisi } from "@/lib/tournaments";
 import { jadwalPublik } from "@/lib/laga";
+import KartuBerita from "@/components/KartuBerita";
+import { daftarBerita, daftarSponsor } from "@/lib/konten";
 
 const langkah = [
   ["Isi data tim", "Data tim, manajer, dan pemain."],
@@ -18,7 +20,7 @@ const h2 = "font-judul text-4xl font-extrabold uppercase leading-none md:text-5x
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [items, laga] = await Promise.all([daftarKompetisi(), jadwalPublik()]);
+  const [items, laga, berita, sponsor] = await Promise.all([daftarKompetisi(), jadwalPublik(), daftarBerita(3), daftarSponsor()]);
   const utama = ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
   return (
     <>
@@ -102,13 +104,25 @@ export default async function Home() {
 
       <section id="berita" className="mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Berita &amp; dokumentasi</h2>
-        <p className="mt-4 text-gray-700">Belum ada berita yang diterbitkan.</p>
+        {berita.length === 0 && <p className="mt-4 text-gray-700">Belum ada berita yang diterbitkan.</p>}
+        <ul className="mt-6 grid gap-5 sm:grid-cols-3">{berita.map((b) => <KartuBerita key={b.id} b={b} />)}</ul>
+        <div className="mt-6 flex flex-wrap gap-5 font-semibold text-merah underline">
+          <Link href="/berita">Semua berita</Link>
+          <Link href="/dokumentasi">Foto dokumentasi</Link>
+        </div>
       </section>
 
       <section id="sponsor" className="border-t border-gray-200">
         <div className="mx-auto max-w-7xl px-5 py-16 text-center">
           <h2 className={h2}>Sponsor &amp; mitra</h2>
-          <p className="mt-4 text-gray-700">Belum ada sponsor yang diumumkan.</p>
+          {sponsor.length === 0 && <p className="mt-4 text-gray-700">Belum ada sponsor yang diumumkan.</p>}
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-10">
+            {sponsor.map((s) => {
+              // eslint-disable-next-line @next/next/no-img-element
+              const logo = <img src={urlMedia(s.logo_path)!} alt={s.name} className="h-16 w-auto max-w-48 object-contain md:h-20" />;
+              return <li key={s.id}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer sponsored">{logo}</a> : logo}</li>;
+            })}
+          </ul>
         </div>
       </section>
     </>

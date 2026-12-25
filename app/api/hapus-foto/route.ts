@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 // Dijalankan otomatis oleh Vercel setiap hari (lihat vercel.json).
-// Menghapus FOTO pemain 7 hari setelah tanggal selesai event. Data dan berkas lain tidak dihapus.
+// Menghapus foto pemain DAN kartu pelajar 7 hari setelah tanggal selesai event.
+// Data, logo tim, dan bukti transfer tidak dihapus.
 export async function GET(req: Request) {
   const rahasia = process.env.CRON_SECRET;
   if (!rahasia || req.headers.get("authorization") !== `Bearer ${rahasia}`) {
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
       for (const reg of (r.data ?? []) as any[]) {
         const isi = await db.storage.from("pendaftaran").list(reg.id, { limit: 1000 });
         if (isi.error) { bersih = false; continue; }
-        const foto = (isi.data ?? []).filter((f: any) => f.name.startsWith("foto-")).map((f: any) => `${reg.id}/${f.name}`);
+        const foto = (isi.data ?? []).filter((f: any) => /^(foto|kartu)-/.test(f.name)).map((f: any) => `${reg.id}/${f.name}`);
         if (foto.length === 0) continue;
         const h = await db.storage.from("pendaftaran").remove(foto);
         if (h.error) bersih = false;

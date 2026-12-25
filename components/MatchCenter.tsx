@@ -11,7 +11,7 @@ export default function MatchCenter({ laga }: { laga: Laga[] }) {
   const [i, setI] = useState<(typeof tab)[number]>("Jadwal");
   const daftar =
     i === "Jadwal"
-      ? laga.filter((l) => l.status !== "selesai").slice(0, 5)
+      ? laga.filter((l) => l.status !== "selesai" && l.waktu).slice(0, 5)
       : laga.filter((l) => l.status === "selesai").reverse().slice(0, 5);
   return (
     <>

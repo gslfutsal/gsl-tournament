@@ -70,7 +70,7 @@ export default async function Page({ params, searchParams }: Props) {
         {isian("Tanggal mulai", "start_date", "date")}
         {isian("Tanggal selesai", "end_date", "date")}
         <p className="text-sm text-gray-600 sm:col-span-2">
-          Foto pemain dihapus permanen otomatis 7 hari setelah tanggal selesai. Pastikan tanggalnya benar.
+          Foto pemain dan kartu pelajar dihapus permanen otomatis 7 hari setelah tanggal selesai. Pastikan tanggalnya benar.
         </p>
         {isian("Lokasi / venue", "venue")}
         {isian("Batas manajer mengubah data tim", "edit_deadline", "date")}

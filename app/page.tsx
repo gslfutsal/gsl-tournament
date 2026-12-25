@@ -41,35 +41,52 @@ export default async function Home() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-lg bg-merah text-white">
-          <svg aria-hidden="true" viewBox="0 0 560 480" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeOpacity="0.2" strokeWidth="3">
-            <rect x="24" y="24" width="512" height="432" />
-            <line x1="24" y1="240" x2="536" y2="240" />
-            <circle cx="280" cy="240" r="78" />
-            <path d="M160 24 A120 120 0 0 0 400 24" />
-            <path d="M160 456 A120 120 0 0 1 400 456" />
-          </svg>
-          <div className="relative min-h-80 p-7 md:p-12">
-            {utama ? (
-              <>
-                <p className="font-bold text-[#ffe3a1]">Turnamen unggulan</p>
-                <h2 className="mt-3 font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl">{namaTampil(utama)}</h2>
-                <p className="mt-7 flex flex-wrap justify-between gap-3 border-y-2 border-emas py-4 text-lg font-bold">
-                  {utama.team_quota && <span>Kuota {utama.team_quota} tim</span>}
-                  {utama.participant_level && <span>{utama.participant_level}</span>}
-                  {utama.duration_days && <span>{utama.duration_days} hari</span>}
-                </p>
-                <p className="mt-5">Tanggal: <strong>{tanggal(utama)}</strong></p>
-                <p className="mt-1">Venue: <strong>{utama.venue ?? "Belum ditentukan"}</strong></p>
-                <Link href={`/tournaments/${utama.slug}`} className="mt-7 block rounded bg-white p-4 text-center font-bold text-merah">
-                  Lihat Detail Turnamen
-                </Link>
-              </>
-            ) : (
-              <p className="text-xl font-bold">Belum ada turnamen yang diterbitkan.</p>
-            )}
+        {utama?.kv_path ? (
+          // Flyer yang diunggah admin di Kompetisi > Kelola (KV potret 4:5)
+          <div className="mx-auto w-full max-w-md">
+            <Link href={`/tournaments/${utama.slug}`} className="block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={urlMedia(utama.kv_path)!}
+                alt={`Flyer ${namaTampil(utama)}. Tanggal: ${tanggal(utama)}. Venue: ${utama.venue ?? "belum ditentukan"}.`}
+                className="aspect-[4/5] w-full rounded-lg bg-abu object-contain"
+              />
+            </Link>
+            <Link href={`/tournaments/${utama.slug}`} className="mt-4 block rounded bg-merah p-4 text-center font-bold text-white hover:bg-merah-tua">
+              Lihat Detail Turnamen
+            </Link>
           </div>
-        </div>
+        ) : (
+          <div className="relative overflow-hidden rounded-lg bg-merah text-white">
+            <svg aria-hidden="true" viewBox="0 0 560 480" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" stroke="#fff" strokeOpacity="0.2" strokeWidth="3">
+              <rect x="24" y="24" width="512" height="432" />
+              <line x1="24" y1="240" x2="536" y2="240" />
+              <circle cx="280" cy="240" r="78" />
+              <path d="M160 24 A120 120 0 0 0 400 24" />
+              <path d="M160 456 A120 120 0 0 1 400 456" />
+            </svg>
+            <div className="relative min-h-80 p-7 md:p-12">
+              {utama ? (
+                <>
+                  <p className="font-bold text-[#ffe3a1]">Turnamen unggulan</p>
+                  <h2 className="mt-3 font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl">{namaTampil(utama)}</h2>
+                  <p className="mt-7 flex flex-wrap justify-between gap-3 border-y-2 border-emas py-4 text-lg font-bold">
+                    {utama.team_quota && <span>Kuota {utama.team_quota} tim</span>}
+                    {utama.participant_level && <span>{utama.participant_level}</span>}
+                    {utama.duration_days && <span>{utama.duration_days} hari</span>}
+                  </p>
+                  <p className="mt-5">Tanggal: <strong>{tanggal(utama)}</strong></p>
+                  <p className="mt-1">Venue: <strong>{utama.venue ?? "Belum ditentukan"}</strong></p>
+                  <Link href={`/tournaments/${utama.slug}`} className="mt-7 block rounded bg-white p-4 text-center font-bold text-merah">
+                    Lihat Detail Turnamen
+                  </Link>
+                </>
+              ) : (
+                <p className="text-xl font-bold">Belum ada turnamen yang diterbitkan.</p>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="bg-abu py-16">

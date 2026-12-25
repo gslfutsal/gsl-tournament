@@ -16,6 +16,13 @@ export default async function Layout({ children }: { children: React.ReactNode }
     ...(peran.some((p) => ["super_admin", "event_admin", "match_admin", "score_operator"].includes(p))
       ? [{ href: "/admin/pertandingan", label: "Pertandingan" }]
       : []),
+    ...(superAdmin || peran.includes("media_admin")
+      ? [
+          { href: "/admin/berita", label: "Berita" },
+          { href: "/admin/sponsor", label: "Sponsor" },
+          { href: "/admin/galeri", label: "Dokumentasi" },
+        ]
+      : []),
     ...(superAdmin || peran.includes("finance_admin") ? [{ href: "/admin/rekening", label: "Rekening" }] : []),
     ...(superAdmin
       ? [

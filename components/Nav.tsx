@@ -7,7 +7,8 @@ const menu = [
   { href: "/tournaments", label: "Turnamen" },
   { href: "/jadwal", label: "Jadwal & Hasil" },
   { href: "/daftar", label: "Pendaftaran" },
-  { href: "/#berita", label: "Berita" },
+  { href: "/berita", label: "Berita" },
+  { href: "/dokumentasi", label: "Dokumentasi" },
   { href: "/#sponsor", label: "Sponsor" },
   { href: "/login", label: "Masuk" },
 ];

@@ -22,12 +22,12 @@ export default function FormJadwal({ comp, tim, laga }: { comp: string; tim: Tim
       <label className="font-semibold">
         Babak
         <select name="babak" defaultValue={laga?.babak ?? babak[0]} className={input}>
-          {babak.map((b) => <option key={b}>{b}</option>)}
+          {(laga?.slot ? [laga.babak] : babak).map((b) => <option key={b}>{b}</option>)}
         </select>
       </label>
       <label className="font-semibold">
         Tanggal dan jam (WIB)
-        <input type="datetime-local" name="waktu" required defaultValue={laga ? keInput(laga.waktu) : ""} className={input} />
+        <input type="datetime-local" name="waktu" required={!laga?.slot} defaultValue={laga ? keInput(laga.waktu) : ""} className={input} />
       </label>
       {pilihTim("Tim pertama", "tim_a", laga?.id_a)}
       {pilihTim("Tim kedua", "tim_b", laga?.id_b)}

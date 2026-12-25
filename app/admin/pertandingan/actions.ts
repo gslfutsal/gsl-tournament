@@ -20,9 +20,9 @@ export async function simpanLaga(f: FormData) {
   const laga = id(f, "laga");
   const asal = laga ? `/admin/pertandingan/${laga}?k=${comp}` : `/admin/pertandingan?k=${comp}`;
   const waktu = teks(f, "waktu");
-  if (!comp || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(waktu)) kembali(asal, "Isi tanggal dan jam.");
+  if (!comp || (waktu && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(waktu))) kembali(asal, "Tanggal dan jam tidak valid.");
   const r = await supabase.rpc("simpan_laga", {
-    laga, comp, babak: teks(f, "babak"), waktu: `${waktu}:00+07:00`, tim_a: id(f, "tim_a"), tim_b: id(f, "tim_b"),
+    laga, comp, babak: teks(f, "babak"), waktu: waktu ? `${waktu}:00+07:00` : null, tim_a: id(f, "tim_a"), tim_b: id(f, "tim_b"),
   });
   kembali(asal, r.error ? r.error.message : "Jadwal tersimpan.");
 }
@@ -51,4 +51,23 @@ export async function hapusLaga(f: FormData) {
   if (!laga || f.get("yakin") !== "on") kembali(daftar, "Tidak ada yang dihapus.");
   const r = await supabase.rpc("hapus_laga", { laga });
   kembali(daftar, r.error ? r.error.message : "Pertandingan dihapus.");
+}
+
+export async function buatBagan(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const comp = id(f, "comp");
+  const asal = `/admin/pertandingan?k=${comp}`;
+  const r = await supabase.rpc("buat_bagan", {
+    comp, ukuran: Number(teks(f, "ukuran")), juara3: f.get("juara3") === "on", acak: f.get("acak") === "on",
+  });
+  kembali(asal, r.error ? r.error.message : "Bagan dibuat.");
+}
+
+export async function hapusBagan(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const comp = id(f, "comp");
+  const asal = `/admin/pertandingan?k=${comp}`;
+  if (!comp || f.get("yakin") !== "on") kembali(asal, "Tidak ada yang dihapus.");
+  const r = await supabase.rpc("hapus_bagan", { comp });
+  kembali(asal, r.error ? r.error.message : "Bagan dihapus.");
 }

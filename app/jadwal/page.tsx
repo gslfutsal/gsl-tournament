@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Bagan from "@/components/Bagan";
 import KartuLaga from "@/components/KartuLaga";
 import { jadwalPublik, topSkor } from "@/lib/laga";
 
@@ -12,10 +13,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
   const { k } = await searchParams;
   const semua = await jadwalPublik();
   const laga = (semua ?? []).filter((l) => !k || l.slug === k);
-  const nanti = laga.filter((l) => l.status !== "selesai");
+  const nanti = laga.filter((l) => l.status !== "selesai" && l.waktu);
   const hasil = laga.filter((l) => l.status === "selesai").reverse();
   const skor = topSkor(laga);
   const kompetisi = [...new Map((semua ?? []).map((l) => [l.slug, l.kompetisi]))];
+  const bagan = [...new Set(laga.filter((l) => l.slot).map((l) => l.slug))].map((slug) => laga.filter((l) => l.slug === slug));
   const chip = "rounded border border-gray-300 bg-white px-4 py-2.5 font-semibold";
 
   return (
@@ -29,6 +31,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             {kompetisi.map(([slug, nama]) => <Link key={slug} href={`/jadwal?k=${slug}`} className={chip}>{nama}</Link>)}
           </div>
         )}
+
+        {bagan.map((b) => (
+          <div key={b[0].slug}>
+            <h2 className={h2}>Bagan{bagan.length > 1 ? ` · ${b[0].kompetisi}` : ""}</h2>
+            <Bagan laga={b} />
+          </div>
+        ))}
 
         <h2 className={h2}>Jadwal</h2>
         {nanti.length === 0 && <p className="mt-3">Belum ada jadwal pertandingan.</p>}

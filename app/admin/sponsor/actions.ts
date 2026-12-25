@@ -1,0 +1,40 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { unggahSitus, wajibMedia } from "@/lib/media";
+
+const uuid = /^[0-9a-f-]{36}$/i;
+const ke = (pesan: string): never => redirect(`/admin/sponsor?pesan=${encodeURIComponent(pesan)}`);
+
+export async function simpanSponsor(f: FormData) {
+  const { supabase } = await wajibMedia();
+  const id = String(f.get("id") ?? "");
+  const name = String(f.get("name") ?? "").trim();
+  const url = String(f.get("url") ?? "").trim();
+  const sort = Number(f.get("sort") || 0);
+  if (name.length < 2 || name.length > 80 || !Number.isInteger(sort) || (url && !/^https?:\/\//.test(url))) {
+    ke("Periksa nama, urutan, dan tautan (harus diawali https://).");
+  }
+  const data = { name, url: url || null, sort };
+  if (uuid.test(id)) {
+    const r = await supabase.from("sponsors").update(data).eq("id", id);
+    ke(r.error ? "Gagal menyimpan." : "Tersimpan.");
+  }
+  const file = f.get("file");
+  if (!(file instanceof File) || file.size === 0) ke("Pilih file logo.");
+  const u = await unggahSitus(supabase, "sponsor", file as File);
+  if (!u.path) ke(u.galat!);
+  const r = await supabase.from("sponsors").insert({ ...data, logo_path: u.path });
+  if (r.error) await supabase.storage.from("media").remove([u.path!]);
+  ke(r.error ? "Gagal menyimpan." : "Sponsor ditambahkan.");
+}
+
+export async function hapusSponsor(f: FormData) {
+  const { supabase } = await wajibMedia();
+  const id = String(f.get("id") ?? "");
+  if (!uuid.test(id)) ke("Tidak valid.");
+  const r = await supabase.from("sponsors").delete().eq("id", id).select("logo_path");
+  const path = (r.data as { logo_path: string }[] | null)?.[0]?.logo_path;
+  if (path) await supabase.storage.from("media").remove([path]);
+  ke(path ? "Sponsor dihapus." : "Gagal menghapus.");
+}

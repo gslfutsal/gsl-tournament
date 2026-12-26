@@ -2,8 +2,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Ikon from "@/components/Ikon";
+import { Angka, InfoEvent, kartu } from "@/components/InfoEvent";
 import { site } from "@/lib/data";
-import { biaya, namaStatus, namaTampil, tanggal, urlMedia } from "@/lib/format";
+import { biaya, namaStatus, namaTampil, urlMedia } from "@/lib/format";
 import { satuKompetisi } from "@/lib/tournaments";
 
 export const dynamic = "force-dynamic";
@@ -23,77 +25,83 @@ export default async function Page({ params }: Props) {
 
   const info = [
     ["Penyelenggara", site.organisasi],
-    ["Peserta", k.participant_level ?? "Belum ditentukan"],
-    ["Kuota", k.team_quota ? `${k.team_quota} tim` : "Belum ditentukan"],
-    ["Durasi", k.duration_days ? `${k.duration_days} hari` : "Belum ditentukan"],
-    ["Tanggal", tanggal(k)],
-    ["Venue", k.venue ?? "Belum ditentukan"],
     ["Format pertandingan", k.match_format ?? "Belum ditentukan"],
     ["Biaya pendaftaran", biaya(k)],
     ["Status pendaftaran", k.registration_status ?? "Belum diumumkan"],
   ];
-  const unduhan = [
-    ["Unduh Peraturan Pertandingan", k.rules_pdf_path, `peraturan-${k.slug}.pdf`],
-  ].filter(([, path]) => path);
-  const h2 = "mt-10 font-judul text-3xl font-extrabold uppercase";
+  const h2 = "mb-3 mt-8 border-l-4 border-emas pl-3 font-judul text-3xl font-extrabold uppercase";
+  const poster = (kelas: string) =>
+    kv && <img src={kv} alt={`Poster ${namaTampil(k)}`} className={`aspect-[4/5] w-full rounded-2xl bg-white object-contain ${kelas}`} />;
 
   return (
-    <article
-      className={`mx-auto min-h-[60vh] px-5 py-14 ${kv ? "grid max-w-6xl items-start gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" : "max-w-4xl"}`}
-    >
-      {kv && (
-        <img src={kv} alt={`Poster ${namaTampil(k)}`} className="mx-auto aspect-[4/5] w-full max-w-md rounded-lg bg-abu object-contain" />
-      )}
-      <div>
-        {logo && <img src={logo} alt={`Logo ${namaTampil(k)}`} className="mb-4 h-24 w-auto" />}
-        <p className="font-bold text-[#7a5a08]">{[namaStatus[k.status], k.sport].filter(Boolean).join(" · ")}</p>
-        <h1 className="mt-2 font-judul text-5xl font-extrabold uppercase leading-none md:text-6xl">{namaTampil(k)}</h1>
-        <div className="my-6 h-1.5 w-28 bg-emas" />
-        {k.description && <p className="mb-6 whitespace-pre-line">{k.description}</p>}
-        <dl className="divide-y divide-gray-200 border-y border-gray-200">
-          {info.map(([label, nilai]) => (
-            <div key={label} className="flex flex-wrap justify-between gap-2 py-4">
-              <dt className="text-gray-600">{label}</dt>
-              <dd className="font-bold">{nilai}</dd>
-            </div>
-          ))}
-        </dl>
-        {k.registration_status === "Dibuka" && k.status !== "finished" && (
-          <Link href={`/daftar/${k.slug}`} className="mt-6 inline-block rounded bg-merah px-8 py-4 font-bold text-white hover:bg-merah-tua">
-            Daftar Tim
-          </Link>
-        )}
-        <div className="mt-4">
-          <Link href={`/jadwal?k=${k.slug}`} className="font-semibold text-merah underline">Jadwal, hasil, dan top skor</Link>
+    <article className="min-h-[60vh] bg-abu pb-14">
+      <header className="bg-gradient-to-br from-merah to-merah-tua px-4 py-8 text-white lg:py-12">
+        <div className="mx-auto max-w-6xl">
+          {logo && <img src={logo} alt={`Logo ${namaTampil(k)}`} className="mb-4 h-20 w-auto rounded-lg bg-white p-2" />}
+          <p className="inline-block rounded-full border border-emas px-4 py-1 text-sm font-bold text-[#ffe3a1]">
+            {[namaStatus[k.status], k.sport, k.participant_level].filter(Boolean).join(" · ")}
+          </p>
+          <h1 className="mt-3 max-w-3xl font-judul font-extrabold uppercase leading-none [overflow-wrap:anywhere] text-[clamp(2rem,10.5vw,3rem)] lg:text-6xl">{namaTampil(k)}</h1>
         </div>
-        {unduhan.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-3">
-            {unduhan.map(([label, path, namaFile]) => (
-              <a key={label} href={`${urlMedia(path)}?download=${namaFile}`} className="rounded bg-merah px-6 py-3 font-bold text-white hover:bg-merah-tua">
-                {label} (PDF)
-              </a>
+      </header>
+
+      <div className={`mx-auto px-4 pt-4 lg:pt-8 ${kv ? "max-w-6xl lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-10" : "max-w-3xl"}`}>
+        {poster("hidden lg:block")}
+        <div className="mx-auto w-full max-w-2xl lg:max-w-none">
+          <InfoEvent k={k} />
+          {k.registration_status === "Dibuka" && k.status !== "finished" && (
+            <Link href={`/daftar/${k.slug}`} className="mt-3 block rounded-xl bg-merah p-4 text-center font-bold text-white hover:bg-merah-tua">
+              Daftarkan Tim
+            </Link>
+          )}
+          {poster("mt-4 lg:hidden")}
+
+          <h2 className={h2}>Ringkasan</h2>
+          <Angka k={k} />
+          <dl className={`${kartu} mt-3 divide-y divide-gray-100 px-4`}>
+            {info.map(([label, nilai]) => (
+              <div key={label} className="flex flex-wrap justify-between gap-2 py-3">
+                <dt className="text-gray-600">{label}</dt>
+                <dd className="font-bold">{nilai}</dd>
+              </div>
             ))}
+          </dl>
+          {k.description && <p className="mt-4 whitespace-pre-line">{k.description}</p>}
+
+          <h2 className={h2}>Dokumen &amp; jadwal</h2>
+          <div className={`${kartu} divide-y divide-gray-100 px-4`}>
+            {k.rules_pdf_path && (
+              <a href={`${urlMedia(k.rules_pdf_path)}?download=peraturan-${k.slug}.pdf`} className="flex items-center gap-3 py-3 font-bold hover:text-merah">
+                <Ikon nama="dokumen" />
+                Unduh peraturan pertandingan (PDF)
+              </a>
+            )}
+            <Link href={`/jadwal?k=${k.slug}`} className="flex items-center gap-3 py-3 font-bold hover:text-merah">
+              <Ikon nama="kalender" />
+              Jadwal, bagan, dan top skor
+            </Link>
           </div>
-        )}
-        {kategori.length > 0 && (
-          <>
-            <h2 className={h2}>Kategori</h2>
-            <ul className="mt-3 space-y-2">
-              {kategori.map((c) => (
-                <li key={c.id}>
-                  <strong>{c.name}</strong>
-                  {c.team_quota && ` · ${c.team_quota} tim`}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {k.rules && (
-          <>
-            <h2 className={h2}>Peraturan</h2>
-            <p className="mt-3 whitespace-pre-line">{k.rules}</p>
-          </>
-        )}
+
+          {kategori.length > 0 && (
+            <>
+              <h2 className={h2}>Kategori</h2>
+              <ul className={`${kartu} space-y-2 p-4`}>
+                {kategori.map((c) => (
+                  <li key={c.id}>
+                    <strong>{c.name}</strong>
+                    {c.team_quota && ` · ${c.team_quota} tim`}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {k.rules && (
+            <>
+              <h2 className={h2}>Peraturan</h2>
+              <p className={`${kartu} whitespace-pre-line p-4`}>{k.rules}</p>
+            </>
+          )}
+        </div>
       </div>
     </article>
   );

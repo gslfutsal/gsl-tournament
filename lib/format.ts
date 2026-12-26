@@ -48,7 +48,9 @@ export const tanggal = (k: Kompetisi) =>
     ? "Belum ditentukan"
     : !k.end_date || k.end_date === k.start_date
       ? tgl(k.start_date)
-      : `${tgl(k.start_date)} – ${tgl(k.end_date)}`;
+      : k.start_date.slice(0, 7) === k.end_date.slice(0, 7)
+        ? `${Number(k.start_date.slice(8))} – ${tgl(k.end_date)}`
+        : `${tgl(k.start_date)} – ${tgl(k.end_date)}`;
 
 export const biaya = (k: Kompetisi) =>
   k.registration_fee === null

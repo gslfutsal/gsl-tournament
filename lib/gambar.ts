@@ -1,8 +1,8 @@
 // Foto diperkecil di perangkat pengguna sebelum dikirim (sekaligus membuang data lokasi foto).
-export async function kecilkan(file: File): Promise<Blob> {
+export async function kecilkan(file: File, maks = 1280): Promise<Blob> {
   const gambar = await createImageBitmap(file).catch(() => null);
   if (!gambar) throw new Error(`File "${file.name}" bukan gambar yang bisa dibaca. Gunakan JPG atau PNG.`);
-  const skala = Math.min(1, 1280 / Math.max(gambar.width, gambar.height));
+  const skala = Math.min(1, maks / Math.max(gambar.width, gambar.height));
   const kanvas = document.createElement("canvas");
   kanvas.width = Math.round(gambar.width * skala);
   kanvas.height = Math.round(gambar.height * skala);

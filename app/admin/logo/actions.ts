@@ -31,3 +31,14 @@ export async function simpanLogo(f: FormData) {
   revalidatePath("/", "layout");
   ke(hapus ? "Logo dihapus." : "Logo tersimpan.");
 }
+
+export async function simpanWa(f: FormData) {
+  const { supabase } = await wajibSuperAdmin();
+  const ke = (pesan: string): never => redirect(`/admin/logo?pesan=${encodeURIComponent(pesan)}`);
+  const angka = String(f.get("wa") ?? "").replace(/\D/g, "").replace(/^0/, "62");
+  if (angka && !/^62\d{8,13}$/.test(angka)) ke("Nomor tidak valid. Contoh: 081234567890.");
+  const r = await supabase.from("site_settings").update({ wa_admin: angka || null }).eq("id", 1).select("id");
+  if (r.error || !r.data?.length) ke("Gagal menyimpan. Pastikan 14-tampilan.sql sudah dijalankan.");
+  revalidatePath("/", "layout");
+  ke(angka ? "Nomor WhatsApp tersimpan." : "Nomor dikosongkan. Tombol WhatsApp tidak tampil.");
+}

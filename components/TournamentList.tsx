@@ -1,14 +1,15 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
-import { biaya, namaStatus, namaTampil, type Kompetisi } from "@/lib/format";
+import { biaya, namaStatus, namaTampil, tanggal, urlMedia, type Kompetisi } from "@/lib/format";
 
 const pilihan = ["Semua", "Akan datang", "Berlangsung", "Selesai"];
 
 export default function TournamentList({ items }: { items: Kompetisi[] | null }) {
   const [aktif, setAktif] = useState("Semua");
-  if (!items) return <p className="rounded-lg bg-white p-8">Data turnamen sedang tidak bisa dimuat. Coba lagi nanti.</p>;
+  if (!items) return <p className="rounded-2xl bg-white p-8">Data turnamen sedang tidak bisa dimuat. Coba lagi nanti.</p>;
   const hasil = items.filter((k) => aktif === "Semua" || namaStatus[k.status] === aktif);
 
   return (
@@ -20,44 +21,46 @@ export default function TournamentList({ items }: { items: Kompetisi[] | null })
             type="button"
             onClick={() => setAktif(p)}
             aria-pressed={aktif === p}
-            className={`min-h-11 rounded border px-4 font-semibold ${aktif === p ? "border-tinta bg-tinta text-white" : "border-gray-300 bg-white"}`}
+            className={`min-h-11 rounded-full border px-5 font-semibold ${aktif === p ? "border-tinta bg-tinta text-white" : "border-gray-300 bg-white"}`}
           >
             {p}
           </button>
         ))}
       </div>
 
-      {hasil.length === 0 ? (
-        <p className="mt-8 rounded-lg border border-dashed border-gray-400 bg-white p-12 text-center">
-          Belum ada turnamen di kategori ini.
-        </p>
-      ) : (
-        hasil.map((k) => (
-          <article key={k.id} className="mt-8 rounded-lg border border-gray-200 bg-white p-6 md:p-8">
-            <p className="font-bold text-[#7a5a08]">
-              {[namaStatus[k.status], k.sport, k.participant_level].filter(Boolean).join(" · ")}
-            </p>
-            <h3 className="mt-2 text-2xl font-bold">{namaTampil(k)}</h3>
-            <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div>
-                <dt className="text-sm text-gray-600">Kuota</dt>
-                <dd className="font-bold">{k.team_quota ? `${k.team_quota} tim` : "Belum ditentukan"}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-gray-600">Biaya pendaftaran</dt>
-                <dd className="font-bold">{biaya(k)}</dd>
-              </div>
-              <div>
-                <dt className="text-sm text-gray-600">Status pendaftaran</dt>
-                <dd className="font-bold">{k.registration_status ?? "Belum diumumkan"}</dd>
-              </div>
-            </dl>
-            <Link href={`/tournaments/${k.slug}`} className="mt-6 inline-block rounded bg-merah px-6 py-3 font-bold text-white hover:bg-merah-tua">
-              Lihat detail
-            </Link>
-          </article>
-        ))
+      {hasil.length === 0 && (
+        <p className="mt-8 rounded-2xl border border-dashed border-gray-400 bg-white p-12 text-center">Belum ada turnamen di kategori ini.</p>
       )}
+      <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {hasil.map((k) => (
+          <li key={k.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_4px_18px_#00000012]">
+            <Link href={`/tournaments/${k.slug}`} tabIndex={-1} aria-hidden="true">
+              {k.kv_path ? (
+                <img src={urlMedia(k.kv_path)!} alt="" loading="lazy" className="aspect-[4/5] w-full bg-abu object-contain" />
+              ) : (
+                <span className="flex aspect-[4/5] w-full items-center justify-center bg-merah p-6 text-center font-judul text-3xl font-extrabold uppercase text-white">
+                  {namaTampil(k)}
+                </span>
+              )}
+            </Link>
+            <div className="flex flex-1 flex-col p-4">
+              <p className="text-sm font-bold text-[#7a5a08]">{[namaStatus[k.status], k.sport].filter(Boolean).join(" · ")}</p>
+              <h3 className="mt-1 text-xl font-bold leading-tight">{namaTampil(k)}</h3>
+              <div className="mt-2 space-y-0.5 text-sm text-gray-600">
+                <p>{tanggal(k)}</p>
+                <p>{[k.team_quota && `${k.team_quota} tim`, k.participant_level].filter(Boolean).join(" · ")}</p>
+                <p>Biaya: {biaya(k)}</p>
+                <p>Pendaftaran: {k.registration_status ?? "Belum diumumkan"}</p>
+              </div>
+              <div className="mt-auto pt-4">
+                <Link href={`/tournaments/${k.slug}`} className="block rounded-xl bg-merah p-3 text-center font-bold text-white hover:bg-merah-tua">
+                  Lihat detail
+                </Link>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

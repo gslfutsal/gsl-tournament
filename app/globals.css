@@ -45,3 +45,15 @@ body {
   body:has(.lembar) :has(.lembar) { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; background: #fff !important; border: 0 !important; }
   .lembar { overflow: visible; }
 }
+
+/* Sponsor berjalan */
+.sponsor-jalan { animation: sponsor-jalan linear infinite; }
+.sponsor-jendela:hover .sponsor-jalan, .sponsor-jendela:focus-within .sponsor-jalan { animation-play-state: paused; }
+@keyframes sponsor-jalan { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .sponsor-jalan { animation: none; width: 100%; }
+  .sponsor-jalan ul { flex-wrap: wrap; justify-content: center; width: 100%; }
+  .sponsor-salinan { display: none; }
+}
+/* Ruang agar menu #sponsor dkk. tidak tertutup header yang menempel */
+section[id] { scroll-margin-top: 5rem; }

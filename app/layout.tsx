@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import TombolWA from "@/components/TombolWA";
+import { waAdmin } from "@/lib/logo";
 import { site } from "@/lib/data";
 import "./globals.css";
 
@@ -22,13 +24,15 @@ export const metadata: Metadata = {
   description: site.deskripsi,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const wa = await waAdmin();
   return (
     <html lang="id" className={`${barlow.variable} ${condensed.variable}`}>
       <body>
         <Header />
         <main>{children}</main>
         <Footer />
+        {wa && <TombolWA nomor={wa} />}
       </body>
     </html>
   );

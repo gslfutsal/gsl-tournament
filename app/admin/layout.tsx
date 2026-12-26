@@ -20,13 +20,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
       ? [
           { href: "/admin/berita", label: "Berita" },
           { href: "/admin/sponsor", label: "Sponsor" },
+          { href: "/admin/foto-beranda", label: "Foto Beranda" },
           { href: "/admin/galeri", label: "Dokumentasi" },
         ]
       : []),
     ...(superAdmin || peran.includes("finance_admin") ? [{ href: "/admin/rekening", label: "Rekening" }] : []),
     ...(superAdmin
       ? [
-          { href: "/admin/logo", label: "Logo GSL" },
+          { href: "/admin/logo", label: "Logo & WhatsApp" },
           { href: "/admin/pengguna", label: "Pengguna & Peran" },
           { href: "/admin/audit", label: "Catatan Aktivitas" },
         ]

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibStaf } from "@/lib/auth";
-import { hapusPendaftaran, hubungkan, putuskan, putuskanBayar } from "../actions";
+import { hapusPendaftaran, putuskan, putuskanBayar } from "../actions";
 
 type Pemain = { id: string; idx: number; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
 type Official = { id: string; name: string; role: string; wa: string };
@@ -61,6 +61,10 @@ export default async function Page({ params, searchParams }: Props) {
 
       {pemain.length > 0 && (
         <section className={kotak}>
+          {r.changed_at && <p className="mb-3 text-sm">Data terakhir diubah: {new Date(r.changed_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p>}
+          <Link href={`/admin/pendaftaran/${id}/ubah`} className="mb-3 mr-3 inline-block rounded bg-merah px-5 py-3 font-bold text-white">
+            Ubah / tambah / hapus pemain
+          </Link>
           <Link href={`/admin/pendaftaran/${id}/cetak`} className="mb-3 inline-block rounded border-2 border-tinta px-5 py-2.5 font-bold">
             Cetak susunan pemain
           </Link>
@@ -82,16 +86,6 @@ export default async function Page({ params, searchParams }: Props) {
           {official.map((o) => <p key={o.id}>{o.name} · {o.role} · {o.wa}</p>)}
         </section>
       )}
-
-      <form action={hubungkan} className={kotak}>
-        <input type="hidden" name="id" value={id} />
-        <strong>Akun Team Manager</strong>
-        <p className="mt-1">{r.manager_user_id ? "Akun sudah terhubung." : `Buat akun dengan email ${r.manager_email} di Supabase, lalu hubungkan.`}</p>
-        {r.changed_at && <p className="mt-1 text-sm">Terakhir diubah manajer: {new Date(r.changed_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p>}
-        <button type="submit" name="aksi" value={r.manager_user_id ? "putus" : "hubung"} className={`${tombol} mt-3`}>
-          {r.manager_user_id ? "Putuskan akun" : "Hubungkan akun"}
-        </button>
-      </form>
 
       {r.payment_status !== "gratis" && (
         <form action={putuskanBayar} className={`${kotak} flex flex-wrap items-center gap-2`}>

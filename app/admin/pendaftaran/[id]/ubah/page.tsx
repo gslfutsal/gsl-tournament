@@ -9,7 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const [a, b, c] = await Promise.all([
-    supabase.from("registrations").select("*").eq("id", id).neq("status", "draf").maybeSingle(),
+    supabase.from("registrations").select("*,competitions(*)").eq("id", id).neq("status", "draf").maybeSingle(),
     supabase.from("players").select("*").eq("registration_id", id).order("idx"),
     supabase.from("officials").select("*").eq("registration_id", id),
   ]);
@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">Ubah data {r.team}</h1>
       <p className="mt-2">Pemain 10 sampai 15 orang, tepat 2 kiper, nomor punggung tidak boleh sama. Official maksimal 3.</p>
       <p className="mt-1">Kalau jumlah pemain sudah 10, tambahkan pemain pengganti dulu, baru tombol hapus muncul.</p>
-      <FormUbahTim regId={id} tim={r} pemain={pemain} official={(c.data ?? []) as unknown as OfficialAwal[]} />
+      <FormUbahTim umum={r.competitions?.identity_doc === "ktp"} regId={id} tim={r} pemain={pemain} official={(c.data ?? []) as unknown as OfficialAwal[]} />
     </>
   );
 }

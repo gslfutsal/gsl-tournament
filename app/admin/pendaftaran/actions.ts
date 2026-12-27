@@ -23,14 +23,6 @@ export async function putuskanBayar(f: FormData) {
   await jalankan(f, "verifikasi_bayar");
 }
 
-export async function hubungkan(f: FormData) {
-  const { supabase } = await wajibStaf();
-  const id = String(f.get("id") ?? "");
-  if (!uuid.test(id)) redirect(daftar);
-  const { error } = await supabase.rpc("hubungkan_manajer", { reg: id, putus: f.get("aksi") === "putus" });
-  redirect(`${daftar}/${id}?pesan=${encodeURIComponent(error ? error.message : "Berhasil disimpan.")}`);
-}
-
 // Menghapus seluruh isi folder berkas satu tim.
 async function hapusBerkas(supabase: Awaited<ReturnType<typeof wajibSuperAdmin>>["supabase"], id: string) {
   const isi = await supabase.storage.from("pendaftaran").list(id, { limit: 1000 });

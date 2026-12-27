@@ -83,6 +83,13 @@ export default async function Page({ params, searchParams }: Props) {
         {isian("Biaya pendaftaran (Rp, angka saja)", "registration_fee", "number", 0)}
         {pilih("Status pendaftaran", "registration_status", statusDaftar)}
         {pilih("Format pertandingan", "match_format", formatLaga)}
+        <label className="font-semibold">
+          Tim lolos per grup (untuk grup lalu gugur)
+          <select name="group_qualifiers" defaultValue={String(k.group_qualifiers ?? 2)} className={input}>
+            <option value="2">2 tim lolos</option>
+            <option value="1">1 tim lolos (juara grup saja)</option>
+          </select>
+        </label>
         {isian("Sponsor utama (naming rights)", "main_sponsor")}
         <label className="font-semibold">
           Status kompetisi

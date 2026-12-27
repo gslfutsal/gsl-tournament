@@ -8,12 +8,13 @@ import { kecilkan } from "@/lib/gambar";
 import LembarPemain, { type DataLembar } from "@/components/LembarPemain";
 import TombolCetak from "@/components/TombolCetak";
 import Captcha from "@/components/Captcha";
+import InputFoto from "@/components/InputFoto";
 
 type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
 type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
-const kotak = "rounded-lg border border-gray-200 bg-white p-5";
+const kotak = "min-w-0 rounded-lg border border-gray-200 bg-white p-5";
 const urut = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
 export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori, rekening }: Props) {
@@ -134,12 +135,6 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
       <input name={name} type={type} required className={input} {...extra} />
     </label>
   );
-  const foto = (label: string, name: string) => (
-    <label className="font-semibold">
-      {label}
-      <input name={name} type="file" accept="image/*" required className="mt-2 block w-full font-normal" />
-    </label>
-  );
   const kecil = "min-h-11 rounded border border-gray-300 px-4 font-semibold";
 
   return (
@@ -157,7 +152,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
             </select>
           </label>
         )}
-        {foto("Logo sekolah atau tim", "logo")}
+        <InputFoto label="Logo sekolah atau tim" name="logo" tombol="Tambah logo" />
       </fieldset>
 
       <fieldset className={`${kotak} grid gap-4 sm:grid-cols-3`}>
@@ -182,8 +177,8 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
               <option>Kiper</option>
             </select>
           </label>
-          {foto("Foto pemain", `p${i}-foto`)}
-          {foto("Kartu pelajar", `p${i}-kartu`)}
+          <InputFoto label="Foto pemain" name={`p${i}-foto`} tombol="Tambah foto pemain" />
+          <InputFoto label="Kartu pelajar" name={`p${i}-kartu`} tombol="Tambah foto kartu pelajar" />
           {pemain.length > 10 && (
             <button type="button" onClick={() => setPemain(pemain.filter((x) => x !== i))} className={`${kecil} text-merah`}>
               Hapus pemain ini
@@ -221,7 +216,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
                 <li key={r.id}>{r.bank_name} <strong>{r.account_number}</strong> a.n. {r.account_holder}</li>
               ))}
             </ul>
-            {foto("Bukti transfer (foto atau tangkapan layar)", "bukti")}
+            <InputFoto label="Bukti transfer (foto atau tangkapan layar)" name="bukti" tombol="Tambah bukti transfer" />
           </>
         )}
       </fieldset>

@@ -3,14 +3,15 @@
 import { useState, type FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { kecilkan } from "@/lib/gambar";
+import InputFoto from "@/components/InputFoto";
 
-export type PemainAwal = { id: string; name: string; birth_place: string; birth_date: string; position: string; number: number };
+export type PemainAwal = { id: string; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
 export type OfficialAwal = { name: string; role: string; wa: string };
-type Tim = { school: string; team: string; manager_name: string; manager_wa: string };
+type Tim = { school: string; team: string; manager_name: string; manager_wa: string; manager_email: string; logo_file: string | null };
 type Props = { regId: string; tim: Tim; pemain: PemainAwal[]; official: OfficialAwal[] };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
-const kotak = "rounded-lg border border-gray-200 bg-white p-5";
+const kotak = "min-w-0 rounded-lg border border-gray-200 bg-white p-5";
 const kecil = "min-h-11 rounded border border-gray-300 px-4 font-semibold";
 
 export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
@@ -54,20 +55,30 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
       }
       const logo = await unggah("logo", "logo");
       setProses("Menyimpan...");
-      const hasil = await db.rpc("ubah_tim", {
+      const hasil = await db.rpc("ubah_tim_admin", {
         reg: regId,
         data: {
           school: t("school"),
           team: t("team"),
           manager_name: t("manager_name"),
           manager_wa: t("manager_wa"),
+          manager_email: t("manager_email"),
           logo,
           players,
           officials: staf.map(({ kunci }) => ({ name: t(`o${kunci}-name`), role: t(`o${kunci}-role`), wa: t(`o${kunci}-wa`) })),
         },
       });
       if (hasil.error) throw new Error(hasil.error.message);
-      window.location.assign(`/tim/${regId}?pesan=tersimpan`);
+      // Buang berkas lama yang sudah tidak dipakai (pemain dihapus atau foto diganti)
+      const usang: string[] = [];
+      for (const lama of pemain) {
+        const baru = players.find((x) => x.id === lama.id);
+        if (!baru || baru.foto) usang.push(lama.foto_path);
+        if (!baru || baru.kartu) usang.push(lama.kartu_path);
+      }
+      if (logo) usang.push(tim.logo_file ?? `${regId}/logo.jpg`);
+      if (usang.length) await db.storage.from("pendaftaran").remove(usang);
+      window.location.assign(`/admin/pendaftaran/${regId}?pesan=${encodeURIComponent("Perubahan data tim disimpan.")}`);
     } catch (err) {
       setGalat(err instanceof Error ? err.message : "Gagal menyimpan.");
       setProses("");
@@ -80,13 +91,6 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
       <input name={name} type={type} required defaultValue={nilai ?? ""} className={input} />
     </label>
   );
-  const foto = (label: string, name: string, wajib: boolean) => (
-    <label className="font-semibold">
-      {label}
-      <input name={name} type="file" accept="image/*" required={wajib} className="mt-2 block w-full font-normal" />
-      {!wajib && <span className="text-sm font-normal text-gray-600">Kosongkan bila tidak diganti</span>}
-    </label>
-  );
 
   return (
     <form onSubmit={simpan} className="mt-4 space-y-4">
@@ -95,7 +99,8 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
         {teks("Nama tim", "team", tim.team)}
         {teks("Nama manajer", "manager_name", tim.manager_name)}
         {teks("WhatsApp manajer", "manager_wa", tim.manager_wa, "tel")}
-        {foto("Ganti logo", "logo", false)}
+        {teks("Email manajer", "manager_email", tim.manager_email, "email")}
+        <InputFoto label="Logo tim" name="logo" wajib={false} tombol="Ganti logo" keterangan="Lewati kalau tidak diganti" />
       </div>
 
       {baris.map(({ kunci, data }, n) => (
@@ -112,8 +117,8 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
               <option>Kiper</option>
             </select>
           </label>
-          {foto("Foto pemain", `p${kunci}-foto`, !data)}
-          {foto("Kartu pelajar", `p${kunci}-kartu`, !data)}
+          <InputFoto label="Foto pemain" name={`p${kunci}-foto`} wajib={!data} tombol={data ? "Ganti foto pemain" : "Tambah foto pemain"} keterangan={data ? "Lewati kalau tidak diganti" : undefined} />
+          <InputFoto label="Kartu pelajar" name={`p${kunci}-kartu`} wajib={!data} tombol={data ? "Ganti foto kartu pelajar" : "Tambah foto kartu pelajar"} keterangan={data ? "Lewati kalau tidak diganti" : undefined} />
           {baris.length > 10 && (
             <button type="button" onClick={() => setBaris(baris.filter((x) => x.kunci !== kunci))} className={`${kecil} text-merah`}>
               Hapus pemain ini
@@ -141,7 +146,7 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
       {galat && <p role="alert" className="rounded border border-merah bg-white p-3 font-semibold text-merah">{galat}</p>}
       {proses && <p role="status" className="font-semibold">{proses}</p>}
       <button type="submit" disabled={Boolean(proses)} className="w-full rounded bg-merah px-6 py-4 font-bold text-white disabled:opacity-60">
-        Simpan perubahan (diverifikasi ulang)
+        Simpan perubahan
       </button>
     </form>
   );

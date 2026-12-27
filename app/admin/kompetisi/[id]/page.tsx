@@ -73,7 +73,6 @@ export default async function Page({ params, searchParams }: Props) {
           Foto pemain dan kartu pelajar dihapus permanen otomatis 7 hari setelah tanggal selesai. Pastikan tanggalnya benar.
         </p>
         {isian("Lokasi / venue", "venue")}
-        {isian("Batas manajer mengubah data tim", "edit_deadline", "date")}
         {isian("Biaya pendaftaran (Rp, angka saja)", "registration_fee", "number", 0)}
         {pilih("Status pendaftaran", "registration_status", statusDaftar)}
         {pilih("Format pertandingan", "match_format", formatLaga)}

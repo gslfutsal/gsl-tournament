@@ -5,6 +5,7 @@ export type Kompetisi = {
   sport: string | null;
   description: string | null;
   participant_level: string | null;
+  identity_doc?: "kartu_pelajar" | "ktp";
   team_quota: number | null;
   duration_days: number | null;
   start_date: string | null;

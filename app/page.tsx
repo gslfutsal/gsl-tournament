@@ -50,8 +50,13 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* HP: flyer jadi fokus */}
+      {/* HP: foto suasana, lalu flyer */}
       <div className="bg-abu lg:hidden">
+        {foto.length > 0 && (
+          <section aria-label="Foto suasana" className="relative aspect-[16/9] w-full">
+            <Slideshow foto={foto} polos />
+          </section>
+        )}
         <section className="bg-gradient-to-br from-merah to-merah-tua px-4 pb-6 pt-5 text-center text-white">
           <p className="inline-block rounded-full border border-emas px-4 py-1 text-sm font-bold text-[#ffe3a1]">
             {utama ? "Turnamen unggulan" : site.organisasi}

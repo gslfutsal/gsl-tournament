@@ -39,6 +39,7 @@ export async function simpanKompetisi(f: FormData) {
     sport: teks(f, "sport"),
     description: teks(f, "description", 5000),
     participant_level: teks(f, "participant_level"),
+    identity_doc: f.get("identity_doc") === "ktp" ? "ktp" : "kartu_pelajar",
     team_quota: angka(f, "team_quota", 1),
     duration_days: angka(f, "duration_days", 1),
     start_date: teks(f, "start_date", 10),

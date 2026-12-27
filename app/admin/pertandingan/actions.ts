@@ -71,3 +71,34 @@ export async function hapusBagan(f: FormData) {
   const r = await supabase.rpc("hapus_bagan", { comp });
   kembali(asal, r.error ? r.error.message : "Bagan dihapus.");
 }
+
+export async function buatGrup(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const comp = id(f, "comp");
+  const asal = `/admin/pertandingan?k=${comp}`;
+  const ukuran = Number(teks(f, "ukuran"));
+  // Nama isian: g_<huruf grup>_<nomor tempat>
+  const isi = [...f.keys()].flatMap((n) => {
+    const m = /^g_([A-D])_([1-4])$/.exec(n);
+    return m && id(f, n) ? [{ grup: m[1], tim: id(f, n) }] : [];
+  });
+  const r = await supabase.rpc("buat_grup", { comp, ukuran, juara3: f.get("juara3") === "on", isi });
+  kembali(asal, r.error ? r.error.message : "Grup dan jadwal pertandingan dibuat.");
+}
+
+export async function hapusGrup(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const comp = id(f, "comp");
+  const asal = `/admin/pertandingan?k=${comp}`;
+  if (!comp || f.get("yakin") !== "on") kembali(asal, "Tidak ada yang dihapus.");
+  const r = await supabase.rpc("hapus_grup", { comp });
+  kembali(asal, r.error ? r.error.message : "Grup dan bagan dihapus.");
+}
+
+export async function aturUndian(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const comp = id(f, "comp");
+  const asal = `/admin/pertandingan?k=${comp}`;
+  const r = await supabase.rpc("atur_undian", { comp, tim: id(f, "tim"), urutan: angka(f, "urutan") });
+  kembali(asal, r.error ? r.error.message : "Hasil undian disimpan.");
+}

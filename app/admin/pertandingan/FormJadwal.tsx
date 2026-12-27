@@ -22,15 +22,25 @@ export default function FormJadwal({ comp, tim, laga }: { comp: string; tim: Tim
       <label className="font-semibold">
         Babak
         <select name="babak" defaultValue={laga?.babak ?? babak[0]} className={input}>
-          {(laga?.slot ? [laga.babak] : babak).map((b) => <option key={b}>{b}</option>)}
+          {(laga?.slot || laga?.grup ? [laga.babak] : babak).map((b) => <option key={b}>{b}</option>)}
         </select>
       </label>
       <label className="font-semibold">
         Tanggal dan jam (WIB)
         <input type="datetime-local" name="waktu" required={!laga?.slot} defaultValue={laga ? keInput(laga.waktu) : ""} className={input} />
       </label>
-      {pilihTim("Tim pertama", "tim_a", laga?.id_a)}
-      {pilihTim("Tim kedua", "tim_b", laga?.id_b)}
+      {laga?.grup ? (
+        <>
+          <input type="hidden" name="tim_a" value={laga.id_a ?? ""} />
+          <input type="hidden" name="tim_b" value={laga.id_b ?? ""} />
+          <p className="text-sm sm:col-span-2">Tim pada pertandingan Grup {laga.grup} sudah ditetapkan.</p>
+        </>
+      ) : (
+        <>
+          {pilihTim("Tim pertama", "tim_a", laga?.id_a)}
+          {pilihTim("Tim kedua", "tim_b", laga?.id_b)}
+        </>
+      )}
       <button type="submit" className="rounded bg-merah px-6 py-3 font-bold text-white sm:col-span-2">
         {laga ? "Simpan jadwal" : "Tambah pertandingan"}
       </button>

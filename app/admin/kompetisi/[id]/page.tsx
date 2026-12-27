@@ -65,12 +65,19 @@ export default async function Page({ params, searchParams }: Props) {
         {isian("Alamat halaman (slug)", "slug")}
         {isian("Cabang olahraga", "sport")}
         {isian("Tingkat peserta", "participant_level")}
+        <label className="font-semibold">
+          Jenis turnamen (dokumen pemain)
+          <select name="identity_doc" defaultValue={k.identity_doc ?? "kartu_pelajar"} className={input}>
+            <option value="kartu_pelajar">Pelajar: unggah foto kartu pelajar</option>
+            <option value="ktp">Umum: unggah foto KTP</option>
+          </select>
+        </label>
         {isian("Kuota tim", "team_quota", "number", 1)}
         {isian("Durasi (hari)", "duration_days", "number", 1)}
         {isian("Tanggal mulai", "start_date", "date")}
         {isian("Tanggal selesai", "end_date", "date")}
         <p className="text-sm text-gray-600 sm:col-span-2">
-          Foto pemain dan kartu pelajar dihapus permanen otomatis 7 hari setelah tanggal selesai. Pastikan tanggalnya benar.
+          Foto pemain dan foto kartu pelajar atau KTP dihapus permanen otomatis 7 hari setelah tanggal selesai. Pastikan tanggalnya benar.
         </p>
         {isian("Lokasi / venue", "venue")}
         {isian("Biaya pendaftaran (Rp, angka saja)", "registration_fee", "number", 0)}

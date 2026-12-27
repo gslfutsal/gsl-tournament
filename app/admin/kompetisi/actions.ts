@@ -48,6 +48,7 @@ export async function simpanKompetisi(f: FormData) {
     registration_fee: angka(f, "registration_fee", 0),
     registration_status: teks(f, "registration_status"),
     match_format: teks(f, "match_format"),
+    group_qualifiers: f.get("group_qualifiers") === "1" ? 1 : 2,
     rules: teks(f, "rules", 20000),
     main_sponsor: teks(f, "main_sponsor", 80),
     status: String(f.get("status") ?? ""),

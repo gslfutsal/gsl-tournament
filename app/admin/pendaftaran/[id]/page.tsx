@@ -19,7 +19,7 @@ export default async function Page({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const [a, b, c] = await Promise.all([
-    supabase.from("registrations").select("*,competitions(name)").eq("id", id).neq("status", "draf").maybeSingle(),
+    supabase.from("registrations").select("*,competitions(*)").eq("id", id).neq("status", "draf").maybeSingle(),
     supabase.from("players").select("*").eq("registration_id", id).order("idx"),
     supabase.from("officials").select("*").eq("registration_id", id),
   ]);
@@ -76,7 +76,7 @@ export default async function Page({ params, searchParams }: Props) {
                 <div>
                   <p className="font-bold">{p.number}. {p.name} ({p.position})</p>
                   <p className="text-sm">{p.birth_place}, {p.birth_date}</p>
-                  <p className="text-sm">{lihat(`foto-${p.idx}`, "Foto")} · {lihat(`kartu-${p.idx}`, "Kartu pelajar")}</p>
+                  <p className="text-sm">{lihat(`foto-${p.idx}`, "Foto")} · {lihat(`kartu-${p.idx}`, r.competitions?.identity_doc === "ktp" ? "KTP" : "Kartu pelajar")}</p>
                 </div>
               </li>
             ))}

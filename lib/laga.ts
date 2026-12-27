@@ -2,11 +2,15 @@ import { createClient } from "@supabase/supabase-js";
 
 export type Gol = { sisi: "a" | "b"; nomor: number; nama: string; jumlah: number };
 export type Laga = {
-  id: string; kompetisi: string; slug: string; babak: string; slot: number | null; waktu: string | null;
+  id: string; kompetisi: string; slug: string; babak: string; grup: string | null; slot: number | null; waktu: string | null;
   status: "terjadwal" | "berlangsung" | "selesai";
   id_a: string | null; id_b: string | null; tim_a: string | null; tim_b: string | null;
   skor_a: number | null; skor_b: number | null; pen_a: number | null; pen_b: number | null;
   gol: Gol[];
+};
+export type BarisKlasemen = {
+  kompetisi: string; slug: string; grup: string; lolos: number; selesai: boolean; id: string; tim: string;
+  main: number; menang: number; seri: number; kalah: number; gm: number; gk: number; poin: number; peringkat: number;
 };
 export type TimLaga = { id: string; nama: string; sekolah: string; status: string; pemain: { nomor: number; nama: string }[] };
 
@@ -25,6 +29,15 @@ export async function jadwalPublik(): Promise<Laga[] | null> {
   const db = createClient(url, key, { auth: { persistSession: false } });
   const { data, error } = await db.rpc("jadwal_publik");
   return error ? null : (data as unknown as Laga[]);
+}
+
+export async function klasemenPublik(): Promise<BarisKlasemen[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return [];
+  const db = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await db.rpc("klasemen_publik");
+  return error ? [] : (data as unknown as BarisKlasemen[]);
 }
 
 export function topSkor(laga: Laga[]) {

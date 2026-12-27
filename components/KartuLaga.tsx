@@ -6,7 +6,7 @@ export default function KartuLaga({ l, denganKompetisi = false }: { l: Laga; den
   return (
     <li className="rounded-lg border border-gray-200 bg-white p-4">
       <p className="text-sm text-gray-600">
-        {denganKompetisi && `${l.kompetisi} · `}{l.babak} · {waktuWib(l.waktu)}
+        {denganKompetisi && `${l.kompetisi} · `}{l.grup ? `Grup ${l.grup}` : l.babak} · {waktuWib(l.waktu)}
         {l.status === "berlangsung" && <strong className="ml-2 text-merah">Berlangsung</strong>}
       </p>
       <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-3">

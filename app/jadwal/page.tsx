@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Bagan from "@/components/Bagan";
 import KartuLaga from "@/components/KartuLaga";
-import { jadwalPublik, topSkor } from "@/lib/laga";
+import Klasemen from "@/components/Klasemen";
+import { jadwalPublik, klasemenPublik, topSkor } from "@/lib/laga";
 
 export const metadata: Metadata = { title: "Jadwal & Hasil" };
 export const dynamic = "force-dynamic";
@@ -11,7 +12,8 @@ const h2 = "mt-10 font-judul text-3xl font-extrabold uppercase";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
   const { k } = await searchParams;
-  const semua = await jadwalPublik();
+  const [semua, klasemen] = await Promise.all([jadwalPublik(), klasemenPublik()]);
+  const tabel = [...new Set(klasemen.filter((b) => !k || b.slug === k).map((b) => b.slug))].map((slug) => klasemen.filter((b) => b.slug === slug));
   const laga = (semua ?? []).filter((l) => !k || l.slug === k);
   const nanti = laga.filter((l) => l.status !== "selesai" && l.waktu);
   const hasil = laga.filter((l) => l.status === "selesai").reverse();
@@ -31,6 +33,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
             {kompetisi.map(([slug, nama]) => <Link key={slug} href={`/jadwal?k=${slug}`} className={chip}>{nama}</Link>)}
           </div>
         )}
+
+        {tabel.map((t) => (
+          <div key={t[0].slug}>
+            <h2 className={h2}>Klasemen{tabel.length > 1 ? ` · ${t[0].kompetisi}` : ""}</h2>
+            <Klasemen baris={t} />
+          </div>
+        ))}
 
         {bagan.map((b) => (
           <div key={b[0].slug}>

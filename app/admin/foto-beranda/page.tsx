@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   return (
     <>
       <h1 className="font-judul text-4xl font-extrabold uppercase">Foto Beranda</h1>
-      <p className="mt-2">Foto suasana yang berganti otomatis di bagian atas beranda versi web (laptop). Maksimal 8 foto.</p>
+      <p className="mt-2">Foto suasana yang berganti otomatis di bagian atas beranda, baik di HP maupun laptop. Gunakan foto mendatar (1920 × 900). Maksimal 8 foto.</p>
       {pesan && <p role="status" className="mt-3 rounded border border-emas bg-white p-3 font-semibold">{pesan.slice(0, 200)}</p>}
       {foto.length < 8 && <FormFoto sisa={8 - foto.length} />}
       {foto.length === 0 && <p className="mt-6">Belum ada foto. Beranda memakai latar merah.</p>}

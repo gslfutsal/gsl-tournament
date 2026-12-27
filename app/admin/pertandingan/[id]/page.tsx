@@ -80,15 +80,17 @@ export default async function Page({ params, searchParams }: Props) {
             <h2 className="font-bold">Jadwal</h2>
             <FormJadwal comp={k.id} tim={data.tim} laga={l} />
           </section>
-          <form action={hapusLaga} className={kotak}>
-            <input type="hidden" name="comp" value={k.id} />
-            <input type="hidden" name="laga" value={l.id} />
-            <label className="flex items-center gap-3">
-              <input type="checkbox" name="yakin" required className="h-5 w-5" />
-              Saya yakin ingin menghapus pertandingan ini beserta hasilnya
-            </label>
-            <button type="submit" className="mt-3 rounded border-2 border-merah px-6 py-3 font-bold text-merah">Hapus pertandingan</button>
-          </form>
+          {!l.grup && (
+            <form action={hapusLaga} className={kotak}>
+              <input type="hidden" name="comp" value={k.id} />
+              <input type="hidden" name="laga" value={l.id} />
+              <label className="flex items-center gap-3">
+                <input type="checkbox" name="yakin" required className="h-5 w-5" />
+                Saya yakin ingin menghapus pertandingan ini beserta hasilnya
+              </label>
+              <button type="submit" className="mt-3 rounded border-2 border-merah px-6 py-3 font-bold text-merah">Hapus pertandingan</button>
+            </form>
+          )}
         </>
       )}
     </>

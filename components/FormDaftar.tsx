@@ -11,13 +11,13 @@ import Captcha from "@/components/Captcha";
 import InputFoto from "@/components/InputFoto";
 
 type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
-type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; kategori: Kategori[]; rekening: Rekening[] };
+type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; umum: boolean; kategori: Kategori[]; rekening: Rekening[] };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
 const kotak = "min-w-0 rounded-lg border border-gray-200 bg-white p-5";
 const urut = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori, rekening }: Props) {
+export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, kategori, rekening }: Props) {
   const [pemain, setPemain] = useState(urut(10));
   const [official, setOfficial] = useState<number[]>([]);
   const [proses, setProses] = useState("");
@@ -141,7 +141,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
     <form onSubmit={kirim} className="mt-8 space-y-6">
       <fieldset className={`${kotak} grid gap-4 sm:grid-cols-2`}>
         <legend className="px-1 font-bold">Data tim</legend>
-        {teks("Nama sekolah", "school", "text", { maxLength: 120 })}
+        {teks(umum ? "Asal tim atau instansi" : "Nama sekolah", "school", "text", { maxLength: 120 })}
         {teks("Nama tim", "team", "text", { maxLength: 80 })}
         {kategori.length > 0 && (
           <label className="font-semibold">
@@ -152,7 +152,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
             </select>
           </label>
         )}
-        <InputFoto label="Logo sekolah atau tim" name="logo" tombol="Tambah logo" />
+        <InputFoto label={umum ? "Logo tim" : "Logo sekolah atau tim"} name="logo" tombol="Tambah logo" />
       </fieldset>
 
       <fieldset className={`${kotak} grid gap-4 sm:grid-cols-3`}>
@@ -178,7 +178,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, kategori
             </select>
           </label>
           <InputFoto label="Foto pemain" name={`p${i}-foto`} tombol="Tambah foto pemain" />
-          <InputFoto label="Kartu pelajar" name={`p${i}-kartu`} tombol="Tambah foto kartu pelajar" />
+          <InputFoto label={umum ? "KTP" : "Kartu pelajar"} name={`p${i}-kartu`} tombol={umum ? "Upload foto KTP" : "Tambah foto kartu pelajar"} />
           {pemain.length > 10 && (
             <button type="button" onClick={() => setPemain(pemain.filter((x) => x !== i))} className={`${kecil} text-merah`}>
               Hapus pemain ini

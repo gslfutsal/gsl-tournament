@@ -8,13 +8,13 @@ import InputFoto from "@/components/InputFoto";
 export type PemainAwal = { id: string; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
 export type OfficialAwal = { name: string; role: string; wa: string };
 type Tim = { school: string; team: string; manager_name: string; manager_wa: string; manager_email: string; logo_file: string | null };
-type Props = { regId: string; tim: Tim; pemain: PemainAwal[]; official: OfficialAwal[] };
+type Props = { regId: string; tim: Tim; pemain: PemainAwal[]; official: OfficialAwal[]; umum: boolean };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
 const kotak = "min-w-0 rounded-lg border border-gray-200 bg-white p-5";
 const kecil = "min-h-11 rounded border border-gray-300 px-4 font-semibold";
 
-export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
+export default function FormUbahTim({ regId, tim, pemain, official, umum }: Props) {
   const [baris, setBaris] = useState<{ kunci: number; data?: PemainAwal }[]>(pemain.map((data, i) => ({ kunci: i, data })));
   const [staf, setStaf] = useState<{ kunci: number; data?: OfficialAwal }[]>(official.map((data, i) => ({ kunci: i, data })));
   const [proses, setProses] = useState("");
@@ -95,7 +95,7 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
   return (
     <form onSubmit={simpan} className="mt-4 space-y-4">
       <div className={`${kotak} grid gap-4 sm:grid-cols-2`}>
-        {teks("Nama sekolah", "school", tim.school)}
+        {teks(umum ? "Asal tim atau instansi" : "Nama sekolah", "school", tim.school)}
         {teks("Nama tim", "team", tim.team)}
         {teks("Nama manajer", "manager_name", tim.manager_name)}
         {teks("WhatsApp manajer", "manager_wa", tim.manager_wa, "tel")}
@@ -118,7 +118,7 @@ export default function FormUbahTim({ regId, tim, pemain, official }: Props) {
             </select>
           </label>
           <InputFoto label="Foto pemain" name={`p${kunci}-foto`} wajib={!data} tombol={data ? "Ganti foto pemain" : "Tambah foto pemain"} keterangan={data ? "Lewati kalau tidak diganti" : undefined} />
-          <InputFoto label="Kartu pelajar" name={`p${kunci}-kartu`} wajib={!data} tombol={data ? "Ganti foto kartu pelajar" : "Tambah foto kartu pelajar"} keterangan={data ? "Lewati kalau tidak diganti" : undefined} />
+          <InputFoto label={umum ? "KTP" : "Kartu pelajar"} name={`p${kunci}-kartu`} wajib={!data} tombol={`${data ? "Ganti" : umum ? "Upload" : "Tambah"} foto ${umum ? "KTP" : "kartu pelajar"}`} keterangan={data ? "Lewati kalau tidak diganti" : undefined} />
           {baris.length > 10 && (
             <button type="button" onClick={() => setBaris(baris.filter((x) => x.kunci !== kunci))} className={`${kecil} text-merah`}>
               Hapus pemain ini

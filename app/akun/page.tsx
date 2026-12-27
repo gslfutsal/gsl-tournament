@@ -50,9 +50,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           Buka Dashboard
         </Link>
       )}
-      <Link href="/tim" className="mt-8 mr-3 inline-block rounded border-2 border-merah px-6 py-3 font-bold text-merah">
-        Tim Saya
-      </Link>
       <form action={keluar} className="inline-block">
         <button type="submit" className="mt-8 rounded border-2 border-tinta px-6 py-3 font-bold">
           Keluar

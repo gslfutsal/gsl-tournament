@@ -20,7 +20,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       ? [
           { href: "/admin/berita", label: "Berita" },
           { href: "/admin/sponsor", label: "Sponsor" },
-          { href: "/admin/foto-beranda", label: "Foto Beranda" },
+          { href: "/admin/foto-beranda", label: "Foto & Teks Beranda" },
           { href: "/admin/galeri", label: "Dokumentasi" },
         ]
       : []),

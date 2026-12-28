@@ -35,3 +35,7 @@ export const waAdmin = async () => (await baca<{ wa_admin: string | null }>("sit
 
 export const fotoBeranda = async () =>
   (await baca<{ image_path: string }>("hero_slides?select=image_path&order=created_at.desc&limit=8")).map((x) => urlMedia(x.image_path)!);
+
+// Judul dan teks beranda dari admin. Kosong berarti memakai teks otomatis.
+export const teksBeranda = async () =>
+  (await baca<{ hero_title: string | null; hero_subtitle: string | null }>("site_settings?select=hero_title,hero_subtitle&id=eq.1"))[0] ?? null;

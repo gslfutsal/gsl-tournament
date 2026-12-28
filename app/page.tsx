@@ -6,7 +6,7 @@ import { namaTampil, tanggal, urlMedia } from "@/lib/format";
 import Slideshow from "@/components/Slideshow";
 import SponsorBerjalan from "@/components/SponsorBerjalan";
 import { Angka, InfoEvent } from "@/components/InfoEvent";
-import { fotoBeranda } from "@/lib/logo";
+import { fotoBeranda, teksBeranda } from "@/lib/logo";
 import { daftarKompetisi } from "@/lib/tournaments";
 import { jadwalPublik } from "@/lib/laga";
 import KartuBerita from "@/components/KartuBerita";
@@ -25,10 +25,12 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [items, laga, berita, sponsor] = await Promise.all([daftarKompetisi(), jadwalPublik(), daftarBerita(3), daftarSponsor()]);
-  const foto = await fotoBeranda();
+  const [foto, teks] = await Promise.all([fotoBeranda(), teksBeranda()]);
   const utama = ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
   const buka = utama?.registration_status === "Dibuka" && utama.status !== "finished";
-  const judul = utama ? namaTampil(utama) : `${site.judul} ${site.judulAksen}`;
+  const judul = teks?.hero_title || (utama ? namaTampil(utama) : `${site.judul} ${site.judulAksen}`);
+  const subjudul = teks?.hero_subtitle || (utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi);
+  const teksKhusus = Boolean(teks?.hero_title || teks?.hero_subtitle);
   return (
     <>
       {/* Web: foto suasana */}
@@ -36,15 +38,13 @@ export default async function Home() {
         <Slideshow foto={foto} />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center px-5">
           <h1 className="max-w-3xl font-judul text-7xl font-extrabold uppercase leading-[0.98]">{judul}</h1>
-          <p className="mt-5 text-xl">
-            {utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi}
-          </p>
+          <p className="mt-5 max-w-2xl text-xl">{subjudul}</p>
           <div className="mt-8 flex gap-3">
             {buka && (
               <Link href={`/daftar/${utama.slug}`} className="rounded-xl bg-merah px-8 py-4 font-bold hover:bg-merah-tua">Daftarkan Tim</Link>
             )}
             <Link href={utama ? `/tournaments/${utama.slug}` : "/tournaments"} className="rounded-xl border-2 border-white px-8 py-3.5 font-bold">
-              Lihat Detail
+              Lihat Turnamen
             </Link>
           </div>
         </div>
@@ -63,7 +63,8 @@ export default async function Home() {
           </p>
           {utama?.kv_path ? (
             <>
-              <h1 className="sr-only">{judul}</h1>
+              <h1 className={teksKhusus ? "mt-4 font-judul text-[clamp(1.75rem,9vw,2.5rem)] font-extrabold uppercase leading-none [overflow-wrap:anywhere]" : "sr-only"}>{judul}</h1>
+              {teks?.hero_subtitle && <p className="mt-2">{teks.hero_subtitle}</p>}
               <Link href={`/tournaments/${utama.slug}`} className="mx-auto mt-4 block max-w-sm">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -76,6 +77,7 @@ export default async function Home() {
           ) : (
             <h1 className="mt-4 font-judul text-[clamp(2rem,10.5vw,3rem)] font-extrabold uppercase leading-none [overflow-wrap:anywhere]">{judul}</h1>
           )}
+          {!utama?.kv_path && teks?.hero_subtitle && <p className="mt-3">{teks.hero_subtitle}</p>}
         </section>
         <div className="mx-auto max-w-lg space-y-3 px-4 py-4">
           {utama && <Angka k={utama} />}
@@ -84,7 +86,7 @@ export default async function Home() {
             <Link href={`/daftar/${utama.slug}`} className="block rounded-xl bg-merah p-4 text-center font-bold text-white">Daftarkan Tim</Link>
           )}
           <Link href={utama ? `/tournaments/${utama.slug}` : "/tournaments"} className="block rounded-xl border border-gray-300 bg-white p-4 text-center font-bold">
-            Lihat Detail Turnamen
+            Lihat Turnamen
           </Link>
         </div>
       </div>

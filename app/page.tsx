@@ -43,7 +43,7 @@ export default async function Home() {
             {buka && (
               <Link href={`/daftar/${utama.slug}`} className="rounded-xl bg-merah px-8 py-4 font-bold hover:bg-merah-tua">Daftarkan Tim</Link>
             )}
-            <Link href={utama ? `/tournaments/${utama.slug}` : "/tournaments"} className="rounded-xl border-2 border-white px-8 py-3.5 font-bold">
+            <Link href="/tournaments" className="rounded-xl border-2 border-white px-8 py-3.5 font-bold">
               Lihat Turnamen
             </Link>
           </div>
@@ -85,7 +85,7 @@ export default async function Home() {
           {buka && (
             <Link href={`/daftar/${utama.slug}`} className="block rounded-xl bg-merah p-4 text-center font-bold text-white">Daftarkan Tim</Link>
           )}
-          <Link href={utama ? `/tournaments/${utama.slug}` : "/tournaments"} className="block rounded-xl border border-gray-300 bg-white p-4 text-center font-bold">
+          <Link href="/tournaments" className="block rounded-xl border border-gray-300 bg-white p-4 text-center font-bold">
             Lihat Turnamen
           </Link>
         </div>

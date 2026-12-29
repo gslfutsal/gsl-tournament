@@ -1,10 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { unggahSitus, wajibMedia } from "@/lib/media";
 
 const uuid = /^[0-9a-f-]{36}$/i;
-const ke = (pesan: string): never => redirect(`/admin/sponsor?pesan=${encodeURIComponent(pesan)}`);
+function ke(pesan: string): never {
+  revalidatePath("/", "layout"); // halaman umum langsung memakai data terbaru
+  redirect(`/admin/sponsor?pesan=${encodeURIComponent(pesan)}`);
+}
 
 export async function simpanSponsor(f: FormData) {
   const { supabase } = await wajibMedia();

@@ -3,16 +3,16 @@ import Link from "next/link";
 import Bagan from "@/components/Bagan";
 import KartuLaga from "@/components/KartuLaga";
 import Klasemen from "@/components/Klasemen";
-import { jadwalPublik, klasemenPublik, topSkor } from "@/lib/laga";
+import { topSkor } from "@/lib/laga";
+import { jadwalUmum, klasemenUmum } from "@/lib/publik";
 
 export const metadata: Metadata = { title: "Jadwal & Hasil" };
-export const dynamic = "force-dynamic";
 
 const h2 = "mt-10 font-judul text-3xl font-extrabold uppercase";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
   const { k } = await searchParams;
-  const [semua, klasemen] = await Promise.all([jadwalPublik(), klasemenPublik()]);
+  const [semua, klasemen] = await Promise.all([jadwalUmum(), klasemenUmum()]);
   const tabel = [...new Set(klasemen.filter((b) => !k || b.slug === k).map((b) => b.slug))].map((slug) => klasemen.filter((b) => b.slug === slug));
   const laga = (semua ?? []).filter((l) => !k || l.slug === k);
   const nanti = laga.filter((l) => l.status !== "selesai" && l.waktu);

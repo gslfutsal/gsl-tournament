@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { wajibMedia } from "@/lib/media";
 
@@ -15,5 +16,6 @@ export async function hapusFoto(f: FormData) {
       pesan = "Foto dihapus.";
     }
   }
+  revalidatePath("/", "layout"); // halaman umum langsung memakai data terbaru
   redirect(`/admin/galeri?pesan=${encodeURIComponent(pesan)}`);
 }

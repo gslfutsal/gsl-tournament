@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { wajibStaf, wajibSuperAdmin } from "@/lib/auth";
 
@@ -13,6 +14,7 @@ async function jalankan(f: FormData, fungsi: "verifikasi" | "verifikasi_bayar") 
   const keputusan = String(f.get("keputusan") ?? "");
   const args = fungsi === "verifikasi" ? { reg: id, keputusan, catatan: String(f.get("catatan") ?? "") } : { reg: id, keputusan };
   const { error } = await supabase.rpc(fungsi, args);
+  revalidatePath("/", "layout"); // halaman umum langsung memakai data terbaru
   redirect(`${daftar}/${id}?pesan=${encodeURIComponent(error ? error.message : "Berhasil disimpan.")}`);
 }
 
@@ -39,6 +41,7 @@ export async function hapusPendaftaran(f: FormData) {
   if (!uuid.test(id) || f.get("yakin") !== "on") redirect(daftar);
   if (!(await hapusBerkas(supabase, id))) redirect(`${daftar}/${id}?pesan=${encodeURIComponent("Berkas gagal dihapus.")}`);
   await supabase.from("registrations").delete().eq("id", id);
+  revalidatePath("/", "layout");
   redirect(daftar);
 }
 

@@ -2,14 +2,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { urlMedia } from "@/lib/format";
-import { daftarFoto } from "@/lib/konten";
+import { fotoUmum } from "@/lib/publik";
 
 export const metadata: Metadata = { title: "Dokumentasi" };
-export const dynamic = "force-dynamic";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ hal?: string }> }) {
   const hal = Math.max(1, Math.floor(Number((await searchParams).hal)) || 1);
-  const foto = await daftarFoto(hal);
+  const foto = await fotoUmum(hal);
   return (
     <section className="mx-auto min-h-[60vh] max-w-7xl px-5 py-14">
       <h1 className="font-judul text-5xl font-extrabold uppercase">Dokumentasi</h1>

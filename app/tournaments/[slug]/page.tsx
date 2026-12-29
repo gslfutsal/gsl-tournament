@@ -5,19 +5,23 @@ import { notFound } from "next/navigation";
 import Ikon from "@/components/Ikon";
 import { Angka, InfoEvent, kartu } from "@/components/InfoEvent";
 import { site } from "@/lib/data";
-import { biaya, namaStatus, namaTampil, urlMedia } from "@/lib/format";
-import { satuKompetisi } from "@/lib/tournaments";
+import { biaya, namaStatus, namaTampil, tanggal, urlMedia } from "@/lib/format";
+import { bagikan } from "@/lib/bagikan";
+import { satuKompetisiUmum } from "@/lib/publik";
 
-export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const hasil = await satuKompetisi((await params).slug);
-  return { title: hasil ? namaTampil(hasil.k) : "Turnamen tidak ditemukan" };
+  const hasil = await satuKompetisiUmum((await params).slug);
+  if (!hasil) return { title: "Turnamen tidak ditemukan" };
+  const { k } = hasil;
+  const judul = namaTampil(k);
+  const isi = [tanggal(k), k.venue].filter(Boolean).join(" · ");
+  return { title: judul, ...bagikan(judul, isi, `/tournaments/${k.slug}`, urlMedia(k.kv_path)) };
 }
 
 export default async function Page({ params }: Props) {
-  const hasil = await satuKompetisi((await params).slug);
+  const hasil = await satuKompetisiUmum((await params).slug);
   if (!hasil) notFound();
   const { k, kategori } = hasil;
   const kv = urlMedia(k.kv_path);

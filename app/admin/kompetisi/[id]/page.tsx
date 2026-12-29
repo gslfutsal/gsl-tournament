@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import InputGambar from "@/components/InputGambar";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { wajibStaf } from "@/lib/auth";
@@ -122,8 +123,8 @@ export default async function Page({ params, searchParams }: Props) {
             <h2 className="font-bold">{label}</h2>
             {path && <img src={urlMedia(path)!} alt={label} className="mt-3 max-h-60 w-auto" />}
             <label className="mt-3 block text-sm">
-              JPG, PNG, atau WebP, maksimal 3 MB
-              <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="mt-2 block w-full" />
+              {jenis === "kv" ? "JPG, PNG, atau WebP. Otomatis diperkecil." : "JPG, PNG, atau WebP, maksimal 3 MB"}
+              {jenis === "kv" ? <InputGambar required /> : <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required className="mt-2 block w-full" />}
             </label>
             <button type="submit" className={`${tombol} mt-4`}>Unggah</button>
           </form>

@@ -38,8 +38,9 @@ export async function isiHasil(f: FormData) {
     const jumlah = Number(v);
     return m && Number.isInteger(jumlah) && jumlah > 0 ? [{ sisi: m[1], nomor: Number(m[2]), jumlah }] : [];
   });
-  const r = await supabase.rpc("isi_hasil", {
+  const r = await supabase.rpc("isi_hasil_kartu", {
     laga, kondisi: teks(f, "kondisi"), a: angka(f, "a"), b: angka(f, "b"), pa: angka(f, "pa"), pb: angka(f, "pb"), gol,
+    kk_a: angka(f, "kk_a"), km_a: angka(f, "km_a"), kk_b: angka(f, "kk_b"), km_b: angka(f, "km_b"),
   });
   kembali(asal, r.error ? r.error.message : "Hasil tersimpan.");
 }

@@ -3,7 +3,8 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import TombolWA from "@/components/TombolWA";
-import { waAdmin } from "@/lib/logo";
+import { logoAdmin, waAdmin } from "@/lib/logo";
+import { bagikan } from "@/lib/bagikan";
 import { site } from "@/lib/data";
 import "./globals.css";
 
@@ -19,10 +20,16 @@ const condensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
 });
 
-export const metadata: Metadata = {
-  title: { default: site.nama, template: `%s | ${site.nama}` },
-  description: site.deskripsi,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // Ikon tab memakai logo resmi yang diunggah admin, tanpa diubah.
+  const logo = await logoAdmin();
+  return {
+    metadataBase: new URL(site.alamatWeb),
+    title: { default: site.nama, template: `%s | ${site.nama}` },
+    ...bagikan(site.nama, site.deskripsi, undefined, logo),
+    icons: logo ? { icon: logo, apple: logo } : undefined,
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const wa = await waAdmin();

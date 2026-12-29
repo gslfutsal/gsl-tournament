@@ -7,10 +7,12 @@ import Slideshow from "@/components/Slideshow";
 import SponsorBerjalan from "@/components/SponsorBerjalan";
 import { Angka, InfoEvent } from "@/components/InfoEvent";
 import { fotoBeranda, teksBeranda } from "@/lib/logo";
-import { daftarKompetisi } from "@/lib/tournaments";
-import { jadwalPublik } from "@/lib/laga";
 import KartuBerita from "@/components/KartuBerita";
-import { daftarBerita, daftarSponsor } from "@/lib/konten";
+import { beritaUmum, jadwalUmum, kompetisiUmum, sponsorUmum } from "@/lib/publik";
+import { bagikan } from "@/lib/bagikan";
+import { logoAdmin } from "@/lib/logo";
+import type { Kompetisi } from "@/lib/format";
+import type { Metadata } from "next";
 
 const langkah = [
   ["Isi data tim", "Data tim, manajer, dan pemain."],
@@ -21,12 +23,20 @@ const langkah = [
 
 const h2 = "font-judul text-4xl font-extrabold uppercase leading-none md:text-5xl";
 
-export const dynamic = "force-dynamic";
+const pilihUtama = (items: Kompetisi[] | null) =>
+  ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const utama = pilihUtama(await kompetisiUmum());
+  const judul = utama ? namaTampil(utama) : site.nama;
+  const isi = utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi;
+  return bagikan(judul, isi, "/", urlMedia(utama?.kv_path ?? null) ?? (await logoAdmin()));
+}
 
 export default async function Home() {
-  const [items, laga, berita, sponsor] = await Promise.all([daftarKompetisi(), jadwalPublik(), daftarBerita(3), daftarSponsor()]);
+  const [items, laga, berita, sponsor] = await Promise.all([kompetisiUmum(), jadwalUmum(), beritaUmum(3), sponsorUmum()]);
   const [foto, teks] = await Promise.all([fotoBeranda(), teksBeranda()]);
-  const utama = ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
+  const utama = pilihUtama(items);
   const buka = utama?.registration_status === "Dibuka" && utama.status !== "finished";
   const judul = teks?.hero_title || (utama ? namaTampil(utama) : `${site.judul} ${site.judulAksen}`);
   const subjudul = teks?.hero_subtitle || (utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi);
@@ -70,6 +80,7 @@ export default async function Home() {
                 <img
                   src={urlMedia(utama.kv_path)!}
                   alt={`Flyer ${judul}. Tanggal: ${tanggal(utama)}. Venue: ${utama.venue ?? "belum ditentukan"}.`}
+                  loading="lazy"
                   className="aspect-[4/5] w-full rounded-2xl object-contain"
                 />
               </Link>

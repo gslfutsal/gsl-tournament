@@ -15,6 +15,16 @@ export default function FormGrup({ comp, tim, lolos }: { comp: string; tim: TimL
   const tempat = huruf.slice(0, ukuran / 4).flatMap((g) => [1, 2, 3, 4].map((n) => `g_${g}_${n}`));
   const terpakai = new Set(tempat.map((k) => pilih[k]).filter(Boolean));
 
+  // Acak di browser; hasilnya masih bisa diubah sebelum disimpan
+  const acak = () => {
+    const ids = siap.map((t) => t.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    setPilih(Object.fromEntries(tempat.map((k, i) => [k, ids[i] ?? ""])));
+  };
+
   return (
     <form action={buatGrup} className="mt-3 space-y-4">
       <input type="hidden" name="comp" value={comp} />
@@ -28,6 +38,17 @@ export default function FormGrup({ comp, tim, lolos }: { comp: string; tim: TimL
           <option value={16}>16 tim (4 grup)</option>
         </select>
       </label>
+      <label className="block font-semibold">
+        Pertandingan tiap tim di grup
+        <select name="main" defaultValue="3" className={input}>
+          <option value="3">3 kali (semua saling bertemu)</option>
+          <option value="2">2 kali (tim 1 tidak bertemu tim 4, tim 2 tidak bertemu tim 3)</option>
+        </select>
+      </label>
+      <button type="button" onClick={acak} disabled={siap.length < ukuran} className="w-full rounded border-2 border-merah px-6 py-3 font-bold text-merah disabled:opacity-60">
+        Acak otomatis
+      </button>
+      {siap.length > ukuran && <p className="text-sm">Ada {siap.length} tim disetujui. Acak otomatis hanya memilih {ukuran} di antaranya.</p>}
       {siap.length < ukuran && (
         <p className="font-semibold text-merah">Baru {siap.length} tim disetujui. Butuh {ukuran} tim.</p>
       )}

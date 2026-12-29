@@ -76,7 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
           )}
           {bolehJadwal && !data.laga.some((l) => l.slot || l.grup) && (
             <details className="mt-4 rounded-lg border border-gray-200 bg-white p-5">
-              <summary className="cursor-pointer font-bold">Buat grup lalu sistem gugur (8 atau 16 tim)</summary>
+              <summary className="cursor-pointer font-bold">Buat grup lalu sistem gugur (8 atau 16 tim, 2 atau 3 laga per tim)</summary>
               <FormGrup comp={k.id} tim={data.tim} lolos={k.group_qualifiers ?? 2} />
             </details>
           )}

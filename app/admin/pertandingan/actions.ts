@@ -82,7 +82,7 @@ export async function buatGrup(f: FormData) {
     const m = /^g_([A-D])_([1-4])$/.exec(n);
     return m && id(f, n) ? [{ grup: m[1], tim: id(f, n) }] : [];
   });
-  const r = await supabase.rpc("buat_grup", { comp, ukuran, juara3: f.get("juara3") === "on", isi });
+  const r = await supabase.rpc("buat_grup", { comp, ukuran, juara3: f.get("juara3") === "on", isi, laga_per_tim: teks(f, "main") === "2" ? 2 : 3 });
   kembali(asal, r.error ? r.error.message : "Grup dan jadwal pertandingan dibuat.");
 }
 

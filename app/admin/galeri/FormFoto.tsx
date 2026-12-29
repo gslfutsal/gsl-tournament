@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
 import { kecilkan } from "@/lib/gambar";
+import { segarkanHalamanUmum } from "@/lib/segarkan";
 
 export default function FormFoto() {
   const [proses, setProses] = useState("");
@@ -26,6 +27,7 @@ export default function FormFoto() {
           throw new Error("Gagal menyimpan foto.");
         }
       }
+      await segarkanHalamanUmum().catch(() => {});
       window.location.assign("/admin/galeri?pesan=Foto%20terunggah.");
     } catch (err) {
       setProses(err instanceof Error ? err.message : "Gagal.");

@@ -6,11 +6,12 @@ export type Laga = {
   status: "terjadwal" | "berlangsung" | "selesai";
   id_a: string | null; id_b: string | null; tim_a: string | null; tim_b: string | null;
   skor_a: number | null; skor_b: number | null; pen_a: number | null; pen_b: number | null;
+  kk_a?: number; km_a?: number; kk_b?: number; km_b?: number;
   gol: Gol[];
 };
 export type BarisKlasemen = {
   kompetisi: string; slug: string; grup: string; lolos: number; selesai: boolean; id: string; tim: string;
-  main: number; menang: number; seri: number; kalah: number; gm: number; gk: number; poin: number; peringkat: number;
+  main: number; menang: number; seri: number; kalah: number; gm: number; gk: number; poin: number; peringkat: number; kartu?: number;
 };
 export type TimLaga = { id: string; nama: string; sekolah: string; status: string; pemain: { nomor: number; nama: string }[] };
 

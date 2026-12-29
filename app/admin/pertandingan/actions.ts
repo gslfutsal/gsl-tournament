@@ -10,7 +10,7 @@ const id = (f: FormData, n: string) => (uuid.test(teks(f, n)) ? teks(f, n) : nul
 const angka = (f: FormData, n: string) => (/^\d{1,2}$/.test(teks(f, n)) ? Number(teks(f, n)) : null);
 
 function kembali(path: string, pesan: string): never {
-  revalidatePath("/admin/pertandingan", "layout");
+  revalidatePath("/", "layout"); // halaman umum langsung memakai data terbaru
   redirect(`${path}${path.includes("?") ? "&" : "?"}pesan=${encodeURIComponent(pesan)}`);
 }
 

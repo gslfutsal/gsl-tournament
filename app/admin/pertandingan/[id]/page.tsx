@@ -17,8 +17,8 @@ export default async function Page({ params, searchParams }: Props) {
   if (!k || !data || !l) notFound();
 
   const sisi = [
-    { kode: "a" as const, nama: l.tim_a, tim: data.tim.find((t) => t.id === l.id_a), skor: l.skor_a, pen: l.pen_a },
-    { kode: "b" as const, nama: l.tim_b, tim: data.tim.find((t) => t.id === l.id_b), skor: l.skor_b, pen: l.pen_b },
+    { kode: "a" as const, nama: l.tim_a, tim: data.tim.find((t) => t.id === l.id_a), skor: l.skor_a, pen: l.pen_a, kuning: l.kk_a, merah: l.km_a },
+    { kode: "b" as const, nama: l.tim_b, tim: data.tim.find((t) => t.id === l.id_b), skor: l.skor_b, pen: l.pen_b, kuning: l.kk_b, merah: l.km_b },
   ];
   const angka = (label: string, name: string, nilai: number | null) => (
     <label className="font-semibold">
@@ -63,6 +63,15 @@ export default async function Page({ params, searchParams }: Props) {
                     />
                   </label>
                 ))}
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-sm">Kartu: isi jumlah kartu tiap tim (kosong = 0). Di fase grup dipakai sebagai penentu peringkat: kuning 1, merah 3.</p>
+          <div className="mt-2 grid gap-4 sm:grid-cols-2">
+            {sisi.map((s) => (
+              <div key={s.kode} className="grid grid-cols-2 items-end gap-3">
+                {angka(`Kartu kuning ${s.nama}`, `kk_${s.kode}`, s.kuning ?? 0)}
+                {angka(`Kartu merah ${s.nama}`, `km_${s.kode}`, s.merah ?? 0)}
               </div>
             ))}
           </div>

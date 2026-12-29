@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 // Foto suasana yang berganti otomatis. Tanpa foto, tampil latar merah bergaris lapangan.
 export default function Slideshow({ foto, polos = false }: { foto: string[]; polos?: boolean }) {
   const [i, setI] = useState(0);
+  // Hanya foto yang sedang dan akan tampil yang diunduh
+  const [terjauh, setTerjauh] = useState(0);
+  if (i > terjauh) setTerjauh(i);
   useEffect(() => {
     if (foto.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setI((i + 1) % foto.length), 5000);
@@ -22,7 +25,7 @@ export default function Slideshow({ foto, polos = false }: { foto: string[]; pol
             <circle cx="280" cy="240" r="78" />
           </svg>
         )}
-        {foto.map((src, n) => (
+        {foto.map((src, n) => (n <= terjauh + 1 || n === i) && (
           <img key={src} src={src} alt="" className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${n === i ? "opacity-100" : "opacity-0"}`} />
         ))}
         <div className={`absolute inset-0 ${polos ? "bg-gradient-to-t from-black/50 via-transparent to-transparent" : "bg-gradient-to-r from-[#1b0c0e]/90 to-[#1b0c0e]/20"}`} />

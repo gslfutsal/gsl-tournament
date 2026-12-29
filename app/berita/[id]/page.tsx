@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { urlMedia } from "@/lib/format";
 import { satuBerita, tanggalBerita } from "@/lib/konten";
+import { bagikan } from "@/lib/bagikan";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,8 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const b = await satuBerita((await params).id);
-  return { title: b?.title ?? "Berita" };
+  if (!b) return { title: "Berita" };
+  return { title: b.title, ...bagikan(b.title, b.body.replace(/\s+/g, " ").slice(0, 150), `/berita/${b.id}`, urlMedia(b.cover_path)) };
 }
 
 export default async function Page({ params }: Props) {

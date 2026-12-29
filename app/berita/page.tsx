@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import KartuBerita from "@/components/KartuBerita";
-import { daftarBerita } from "@/lib/konten";
+import { beritaUmum } from "@/lib/publik";
 
 export const metadata: Metadata = { title: "Berita" };
-export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const berita = await daftarBerita();
+  const berita = await beritaUmum();
   return (
     <section className="mx-auto min-h-[60vh] max-w-7xl px-5 py-14">
       <h1 className="font-judul text-5xl font-extrabold uppercase">Berita</h1>

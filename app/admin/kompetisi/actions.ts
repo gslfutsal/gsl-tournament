@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { wajibStaf, wajibSuperAdmin } from "@/lib/auth";
 import { formatLaga, statusDaftar } from "@/lib/format";
@@ -14,7 +15,10 @@ const angka = (f: FormData, n: string, min: number) => {
 };
 const buatSlug = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-const ke = (path: string, pesan: string): never => redirect(`${path}?pesan=${pesan}`);
+function ke(path: string, pesan: string): never {
+  revalidatePath("/", "layout"); // halaman umum langsung memakai data terbaru
+  redirect(`${path}?pesan=${pesan}`);
+}
 const daftar = "/admin/kompetisi";
 
 export async function tambahKompetisi(f: FormData) {

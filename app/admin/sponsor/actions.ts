@@ -19,10 +19,10 @@ export async function simpanSponsor(f: FormData) {
   if (name.length < 2 || name.length > 80 || !Number.isInteger(sort) || (url && !/^https?:\/\//.test(url))) {
     ke("Periksa nama, urutan, dan tautan (harus diawali https://).");
   }
-  const data = { name, url: url || null, sort };
+  const data = { name, url: url || null, sort, kind: f.get("kind") === "support" ? "support" : "sponsor" };
   if (uuid.test(id)) {
     const r = await supabase.from("sponsors").update(data).eq("id", id);
-    ke(r.error ? "Gagal menyimpan." : "Tersimpan.");
+    ke(r.error ? "Gagal menyimpan. Pastikan 22-sponsor-support.sql sudah dijalankan." : "Tersimpan.");
   }
   const file = f.get("file");
   if (!(file instanceof File) || file.size === 0) ke("Pilih file logo.");
@@ -30,7 +30,7 @@ export async function simpanSponsor(f: FormData) {
   if (!u.path) ke(u.galat!);
   const r = await supabase.from("sponsors").insert({ ...data, logo_path: u.path });
   if (r.error) await supabase.storage.from("media").remove([u.path!]);
-  ke(r.error ? "Gagal menyimpan." : "Sponsor ditambahkan.");
+  ke(r.error ? "Gagal menyimpan. Pastikan 22-sponsor-support.sql sudah dijalankan." : "Logo ditambahkan.");
 }
 
 export async function hapusSponsor(f: FormData) {

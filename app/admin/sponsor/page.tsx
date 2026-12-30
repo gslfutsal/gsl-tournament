@@ -18,6 +18,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
     <>
       <label className="font-semibold">Nama sponsor<input name="name" required maxLength={80} defaultValue={s?.name} className={input} /></label>
       <label className="font-semibold">Tautan (boleh kosong)<input name="url" type="url" maxLength={300} placeholder="https://" defaultValue={s?.url ?? ""} className={input} /></label>
+      <label className="font-semibold">
+        Jenis (untuk poster)
+        <select name="kind" defaultValue={s?.kind ?? "sponsor"} className={`${input} bg-white`}>
+          <option value="sponsor">Sponsor</option>
+          <option value="support">Support</option>
+        </select>
+      </label>
       <label className="font-semibold">Urutan tampil (angka kecil di depan)<input name="sort" type="number" defaultValue={s?.sort ?? 0} className={input} /></label>
     </>
   );

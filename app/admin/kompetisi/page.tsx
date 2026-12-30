@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   ]);
   if (a.error || b.error) return <p>Data gagal dibaca. Pastikan SQL sudah dijalankan.</p>;
   const milik: string[] = (b.data ?? []).map((r: { competition_id: string }) => r.competition_id);
-  const items = ((a.data ?? []) as Kompetisi[]).filter((k) => superAdmin || milik.includes(k.id));
+  const items = ((a.data ?? []) as Kompetisi[]).filter((k) => (superAdmin || milik.includes(k.id)) && !(k as { is_simulation?: boolean }).is_simulation);
 
   return (
     <>

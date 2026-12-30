@@ -92,16 +92,16 @@ export async function unggahGambar(f: FormData) {
   const { supabase } = await wajibStaf();
   const id = String(f.get("id") ?? "");
   const jenis = String(f.get("jenis") ?? "");
-  if (!uuid.test(id) || (jenis !== "kv" && jenis !== "logo")) ke(daftar, "tidakvalid");
+  if (!uuid.test(id) || (jenis !== "kv" && jenis !== "logo" && jenis !== "poster")) ke(daftar, "tidakvalid");
   const halaman = `${daftar}/${id}`;
-  const kolom = jenis === "kv" ? "kv_path" : "logo_path";
+  const kolom = jenis === "kv" ? "kv_path" : jenis === "logo" ? "logo_path" : "poster_bg_path";
 
   const file = f.get("file");
   if (!(file instanceof File) || file.size === 0 || file.size > 3 * 1024 * 1024) ke(halaman, "ukuran");
   const tipe = await jenisGambar(file as File);
   if (!tipe) ke(halaman, "jenisfile");
 
-  const lama = await supabase.from("competitions").select("kv_path,logo_path").eq("id", id).maybeSingle();
+  const lama = await supabase.from("competitions").select("*").eq("id", id).maybeSingle();
   if (!lama.data) ke(halaman, "ditolak");
   const path = `${id}/${jenis}-${Date.now()}.${tipe![0]}`;
   const unggah = await supabase.storage.from("media").upload(path, file as File, { contentType: tipe![1] });
@@ -113,6 +113,27 @@ export async function unggahGambar(f: FormData) {
     ke(halaman, "ditolak");
   }
   const bekas = lama.data?.[kolom];
+  if (bekas) await supabase.storage.from("media").remove([bekas]);
+  ke(halaman, "tersimpan");
+}
+
+export async function simpanPoster(f: FormData) {
+  const { supabase } = await wajibStaf();
+  const id = String(f.get("id") ?? "");
+  if (!uuid.test(id)) ke(daftar, "tidakvalid");
+  const halaman = `${daftar}/${id}`;
+  const data: Record<string, unknown> = {
+    poster_light_text: f.get("terang") === "on",
+    poster_sponsor_ids: f.getAll("sponsor").map(String).filter((x) => uuid.test(x)),
+  };
+  let bekas: string | null = null;
+  if (f.get("standar") === "on") {
+    const lama = await supabase.from("competitions").select("*").eq("id", id).maybeSingle();
+    bekas = (lama.data as { poster_bg_path?: string | null } | null)?.poster_bg_path ?? null;
+    data.poster_bg_path = null;
+  }
+  const hasil = await supabase.from("competitions").update(data).eq("id", id).select("id");
+  if (hasil.error || !hasil.data?.length) ke(halaman, "gagal");
   if (bekas) await supabase.storage.from("media").remove([bekas]);
   ke(halaman, "tersimpan");
 }
@@ -158,7 +179,7 @@ export async function hapusKompetisi(f: FormData) {
   if (!uuid.test(id) || f.get("yakin") !== "on") ke(daftar, "tidakvalid");
   const lama = await supabase.from("competitions").select("*").eq("id", id).maybeSingle();
   const d = lama.data;
-  const file = [d?.kv_path, d?.logo_path, d?.rules_pdf_path, d?.lineup_pdf_path].filter(Boolean) as string[];
+  const file = [d?.kv_path, d?.logo_path, d?.poster_bg_path, d?.rules_pdf_path, d?.lineup_pdf_path].filter(Boolean) as string[];
   const pendaftar = await supabase.from("registrations").select("id").eq("competition_id", id).neq("status", "draf").limit(1);
   if (pendaftar.data?.length) ke(`${daftar}/${id}`, "adapendaftar");
   // File dihapus dulu, karena izin hapusnya bergantung pada data kompetisi.

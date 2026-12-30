@@ -10,47 +10,48 @@ type Props = { searchParams: Promise<{ k?: string; tgl?: string }> };
 const wib = (w: string) => new Date(new Date(w).getTime() + 7 * 3600_000).toISOString();
 const panjang = (tgl: string) =>
   new Date(`${tgl}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const kotak = "mt-4 rounded-lg border border-gray-200 bg-white p-5";
 
 export default async function Page({ searchParams }: Props) {
   const q = await searchParams;
   const { supabase } = await wajibStaf();
-  const { k, data } = await sesiLaga(q.k);
+  const { k, data, klasemen } = await sesiLaga(q.k);
   if (!k || !data) return <p>Kompetisi tidak ditemukan.</p>;
   const info = k as unknown as { name: string; venue?: string | null };
   const berjadwal = data.laga.filter((l) => l.waktu);
   const hari = [...new Set(berjadwal.map((l) => wib(l.waktu!).slice(0, 10)))].sort();
   const tgl = q.tgl && hari.includes(q.tgl) ? q.tgl : hari[0];
   const laga = berjadwal.filter((l) => wib(l.waktu!).slice(0, 10) === tgl).sort((a, b) => a.waktu!.localeCompare(b.waktu!));
-  const p = await dataPoster(supabase, laga.flatMap((l) => [l.id_a, l.id_b]), k as AturanPoster);
+  const bagan = data.laga.filter((l) => l.slot);
+  const grup = [...new Set(klasemen.map((b) => b.grup))].sort();
+  const p = await dataPoster(supabase, data.laga.flatMap((l) => [l.id_a, l.id_b]), k as AturanPoster);
+  const umum = { kompetisi: info.name, instagram: site.instagramPoster, latar: p.latar, terang: p.terang, sponsor: p.sponsor, support: p.support, media: p.media };
 
   return (
     <>
       <Link href={`/admin/pertandingan?k=${k.id}`} className="font-semibold text-merah">← Semua pertandingan</Link>
-      <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">Poster Match Day</h1>
-      <p className="mt-2">{info.name}</p>
-      {hari.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-gray-200 bg-white p-5">Belum ada pertandingan yang punya jam. Isi waktu kick off di bagian Jadwal pada setiap pertandingan.</p>
-      ) : (
-        <>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {hari.map((h) => (
-              <Link key={h} href={`/admin/pertandingan/poster?k=${k.id}&tgl=${h}`} className={`rounded border bg-white px-4 py-2.5 font-semibold ${h === tgl ? "border-merah text-merah" : "border-gray-300"}`}>
-                {panjang(h)}
-              </Link>
-            ))}
-          </div>
-          <div className="mt-4 rounded-lg border border-gray-200 bg-white p-5">
+      <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">Poster</h1>
+      <p className="mt-2">{info.name}. Poster Full Time ada di halaman masing-masing pertandingan.</p>
+
+      <section className={kotak}>
+        <h2 className="mb-3 font-bold">Match Day</h2>
+        {!tgl ? (
+          <p>Belum ada pertandingan yang punya jam. Isi waktu kick off di bagian Jadwal pada setiap pertandingan.</p>
+        ) : (
+          <>
+            <div className="mb-3 flex flex-wrap gap-2">
+              {hari.map((h) => (
+                <Link key={h} href={`/admin/pertandingan/poster?k=${k.id}&tgl=${h}`} scroll={false} className={`rounded border bg-white px-4 py-2.5 font-semibold ${h === tgl ? "border-merah text-merah" : "border-gray-300"}`}>
+                  {panjang(h)}
+                </Link>
+              ))}
+            </div>
             <p className="mb-3">{laga.length} pertandingan pada hari ini.</p>
             <Poster
               key={tgl}
+              {...umum}
               jenis="matchday"
-              kompetisi={info.name}
-              instagram={site.instagramPoster}
               namaFile={`Match Day ${tgl}`}
-              latar={p.latar}
-              terang={p.terang}
-              sponsor={p.sponsor}
-              support={p.support}
               data={{
                 tanggal: panjang(tgl),
                 venue: info.venue ?? "",
@@ -64,9 +65,64 @@ export default async function Page({ searchParams }: Props) {
                 })),
               }}
             />
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </section>
+
+      <section className={kotak}>
+        <h2 className="mb-3 font-bold">Klasemen grup</h2>
+        {grup.length === 0 ? (
+          <p>Belum ada grup di kompetisi ini.</p>
+        ) : (
+          <Poster
+            {...umum}
+            jenis="klasemen"
+            namaFile="Klasemen Grup"
+            data={{
+              grup: grup.map((g) => {
+                const isi = klasemen.filter((b) => b.grup === g);
+                return {
+                  nama: g,
+                  lolos: isi[0].lolos,
+                  baris: isi.map((b) => ({
+                    tim: b.tim, logo: p.logoTim(b.id), main: b.main, menang: b.menang, seri: b.seri, kalah: b.kalah,
+                    sg: b.gm - b.gk, kartu: b.kartu ?? 0, poin: b.poin, peringkat: b.peringkat,
+                  })),
+                };
+              }),
+            }}
+          />
+        )}
+      </section>
+
+      <section className={kotak}>
+        <h2 className="mb-3 font-bold">Bagan babak gugur</h2>
+        {bagan.length === 0 ? (
+          <p>Belum ada bagan di kompetisi ini.</p>
+        ) : (
+          <Poster
+            {...umum}
+            jenis="bagan"
+            namaFile="Bagan"
+            data={{
+              laga: bagan.map((l) => ({
+                babak: l.babak, slot: l.slot!, status: l.status, timA: l.tim_a, timB: l.tim_b,
+                logoA: p.logoTim(l.id_a), logoB: p.logoTim(l.id_b),
+                skorA: l.skor_a, skorB: l.skor_b, penA: l.pen_a, penB: l.pen_b,
+              })),
+            }}
+          />
+        )}
+      </section>
+
+      <section className={kotak}>
+        <h2 className="mb-3 font-bold">Sponsor, support, dan media partner</h2>
+        {p.sponsor.length + p.support.length + p.media.length === 0 ? (
+          <p>Belum ada logo. Tambahkan lewat menu Sponsor.</p>
+        ) : (
+          <Poster {...umum} jenis="sponsor" namaFile="Sponsor" data={null} />
+        )}
+      </section>
     </>
   );
 }

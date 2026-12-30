@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { wajibStaf } from "@/lib/auth";
 import { formatLaga, statusDaftar, urlMedia, type Kategori, type Kompetisi } from "@/lib/format";
-import { hapusKompetisi, kelolaDokumen, simpanKompetisi, tambahKategori, ubahKategori, unggahGambar } from "../actions";
+import { hapusKompetisi, kelolaDokumen, simpanKompetisi, simpanPoster, tambahKategori, ubahKategori, unggahGambar } from "../actions";
 import Pesan from "../Pesan";
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
@@ -30,6 +30,8 @@ export default async function Page({ params, searchParams }: Props) {
     supabase.from("categories").select("id,name,team_quota").eq("competition_id", id).order("name"),
   ]);
   if (!a.data) notFound();
+  const sp = await supabase.from("sponsors").select("*").order("sort").order("created_at");
+  const sponsor = (sp.data ?? []) as unknown as { id: string; name: string; kind?: string }[];
   const k = a.data as Kompetisi;
   const kategori = (b.data ?? []) as Kategori[];
 
@@ -130,6 +132,48 @@ export default async function Page({ params, searchParams }: Props) {
           </form>
         ))}
       </div>
+
+      <section className={kotak}>
+        <h2 className="font-bold">Poster Full Time &amp; Match Day</h2>
+        <form action={unggahGambar} className="mt-3">
+          <input type="hidden" name="id" value={k.id} />
+          <input type="hidden" name="jenis" value="poster" />
+          {k.poster_bg_path ? (
+            <img src={urlMedia(k.poster_bg_path)!} alt="Latar poster" className="max-h-60 w-auto" />
+          ) : (
+            <p className="text-sm">Sekarang memakai desain standar.</p>
+          )}
+          <label className="mt-3 block text-sm">
+            Latar poster sendiri, ukuran 1080 x 1350, tanpa tulisan, skor, dan logo tim
+            <InputGambar required />
+          </label>
+          <button type="submit" className={`${tombol} mt-3`}>Unggah latar</button>
+        </form>
+        <form key={JSON.stringify([k.poster_light_text, k.poster_sponsor_ids, k.poster_bg_path])} action={simpanPoster} className="mt-5 space-y-3 border-t border-gray-200 pt-4">
+          <input type="hidden" name="id" value={k.id} />
+          <label className="flex items-center gap-3">
+            <input type="checkbox" name="terang" defaultChecked={k.poster_light_text} className="h-5 w-5" />
+            Latar saya gelap, pakai tulisan putih
+          </label>
+          {k.poster_bg_path && (
+            <label className="flex items-center gap-3">
+              <input type="checkbox" name="standar" className="h-5 w-5" /> Kembali ke desain standar (latar saya dihapus)
+            </label>
+          )}
+          <fieldset>
+            <legend className="font-semibold">Sponsor dan support di poster event ini</legend>
+            <p className="text-sm text-gray-600">Tidak ada yang dicentang berarti semua logo tampil.</p>
+            {sponsor.length === 0 && <p className="text-sm">Belum ada logo. Tambahkan lewat menu Sponsor.</p>}
+            {sponsor.map((s) => (
+              <label key={s.id} className="mt-1 flex items-center gap-3">
+                <input type="checkbox" name="sponsor" value={s.id} defaultChecked={k.poster_sponsor_ids?.includes(s.id)} className="h-5 w-5" />
+                {s.name} ({s.kind === "support" ? "support" : "sponsor"})
+              </label>
+            ))}
+          </fieldset>
+          <button type="submit" className={tombol}>Simpan pengaturan poster</button>
+        </form>
+      </section>
 
       <div className="grid gap-x-6 sm:grid-cols-2">
         {([

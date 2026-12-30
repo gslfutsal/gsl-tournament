@@ -21,14 +21,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const [a, b, c] = await Promise.all([
     supabase.from("profiles").select("id,email,full_name").order("created_at"),
     supabase.from("user_roles").select("id,user_id,role,competition_id"),
-    supabase.from("competitions").select("id,name").order("name"),
+    supabase.from("competitions").select("*").order("name"),
   ]);
   if (a.error || b.error || c.error) {
     return <p>Data gagal dibaca. Pastikan file 03-fase3.sql sudah dijalankan.</p>;
   }
   const profil = (a.data ?? []) as Profil[];
   const peran = (b.data ?? []) as Peran[];
-  const kompetisi = (c.data ?? []) as Kompetisi[];
+  const kompetisi = ((c.data ?? []) as (Kompetisi & { is_simulation?: boolean })[]).filter((x) => !x.is_simulation);
   const input = "w-full rounded border border-gray-300 bg-white px-3 py-3";
 
   return (

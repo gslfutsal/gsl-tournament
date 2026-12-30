@@ -13,10 +13,10 @@ export async function sesiLaga(dipilih?: string) {
     supabase.from("competitions").select("*").order("name"),
   ]);
   const hak = ((a.data ?? []) as unknown as { role: string; competition_id: string | null }[]).filter((x) => bolehLaga.includes(x.role));
-  const kompetisi = ((b.data ?? []) as unknown as { id: string; name: string; group_qualifiers?: number }[]).filter((c) =>
+  const kompetisi = ((b.data ?? []) as unknown as { id: string; name: string; group_qualifiers?: number; is_simulation?: boolean }[]).filter((c) =>
     hak.some((h) => h.competition_id === null || h.competition_id === c.id),
   );
-  const k = kompetisi.find((c) => c.id === dipilih) ?? kompetisi[0];
+  const k = kompetisi.find((c) => c.id === dipilih) ?? kompetisi.find((c) => !c.is_simulation) ?? kompetisi[0];
   const bolehJadwal = hak.some((h) => h.role !== "score_operator" && (h.competition_id === null || h.competition_id === k?.id));
   let data: { laga: Laga[]; tim: TimLaga[] } | null = null;
   let galat = "";

@@ -102,6 +102,7 @@ export default async function Page({ params, searchParams }: Props) {
             terang={p.terang}
             sponsor={p.sponsor}
             support={p.support}
+            media={p.media}
             data={{
               babak: l.grup ? `Grup ${l.grup}` : l.babak,
               timA: l.tim_a ?? "?", timB: l.tim_b ?? "?",

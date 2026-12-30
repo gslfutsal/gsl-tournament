@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sesiLaga } from "@/lib/staf-laga";
+import Poster from "@/components/Poster";
+import { wajibStaf } from "@/lib/auth";
+import { dataPoster, type AturanPoster } from "@/lib/data-poster";
+import { site } from "@/lib/data";
 import { hapusLaga, isiHasil } from "../actions";
 import FormJadwal from "../FormJadwal";
 
@@ -15,6 +19,9 @@ export default async function Page({ params, searchParams }: Props) {
   const { k, bolehJadwal, data } = await sesiLaga(q.k);
   const l = data?.laga.find((x) => x.id === id);
   if (!k || !data || !l) notFound();
+
+  const p = l.status === "selesai" ? await dataPoster((await wajibStaf()).supabase, [l.id_a, l.id_b], k as AturanPoster) : null;
+  const pencetak = (s: "a" | "b") => l.gol.filter((g) => g.sisi === s).map((g) => ({ nama: g.nama, jumlah: g.jumlah }));
 
   const sisi = [
     { kode: "a" as const, nama: l.tim_a, tim: data.tim.find((t) => t.id === l.id_a), skor: l.skor_a, pen: l.pen_a, kuning: l.kk_a, merah: l.km_a },
@@ -81,6 +88,29 @@ export default async function Page({ params, searchParams }: Props) {
           </div>
           <button type="submit" className="mt-4 w-full rounded bg-merah px-6 py-3 font-bold text-white">Simpan hasil</button>
         </form>
+      )}
+
+      {p && l.skor_a !== null && l.skor_b !== null && (
+        <section className={kotak}>
+          <h2 className="mb-3 font-bold">Poster</h2>
+          <Poster
+            jenis="fulltime"
+            kompetisi={(k as unknown as { name: string }).name}
+            instagram={site.instagramPoster}
+            namaFile={`Full Time ${l.tim_a} vs ${l.tim_b}`.replace(/[^\p{L}\p{N} ._-]/gu, "")}
+            latar={p.latar}
+            terang={p.terang}
+            sponsor={p.sponsor}
+            support={p.support}
+            data={{
+              babak: l.grup ? `Grup ${l.grup}` : l.babak,
+              timA: l.tim_a ?? "?", timB: l.tim_b ?? "?",
+              logoA: p.logoTim(l.id_a), logoB: p.logoTim(l.id_b),
+              skorA: l.skor_a, skorB: l.skor_b, penA: l.pen_a, penB: l.pen_b,
+              golA: pencetak("a"), golB: pencetak("b"),
+            }}
+          />
+        </section>
       )}
 
       {bolehJadwal && (

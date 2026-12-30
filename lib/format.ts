@@ -7,6 +7,9 @@ export type Kompetisi = {
   participant_level: string | null;
   identity_doc?: "kartu_pelajar" | "ktp";
   group_qualifiers?: number;
+  poster_bg_path?: string | null;
+  poster_light_text?: boolean;
+  poster_sponsor_ids?: string[] | null;
   team_quota: number | null;
   duration_days: number | null;
   start_date: string | null;

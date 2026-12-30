@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-export type Sponsor = { id: string; name: string; url: string | null; logo_path: string; sort: number };
+export type Sponsor = { id: string; name: string; url: string | null; logo_path: string; sort: number; kind?: string };
 export type Berita = { id: string; title: string; body: string; cover_path: string | null; is_published: boolean; published_at: string | null; created_at: string };
 export type Foto = { id: string; image_path: string; caption: string | null };
 

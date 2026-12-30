@@ -6,6 +6,7 @@ export const site = {
   nama: "GSL Tournament",
   organisasi: "Galeri Sepakbola Lampung",
   alamatWeb: "https://www.gslcompetition.my.id",
+  instagramPoster: "gslcompetition",
   judul: "Satu arena untuk semua",
   judulAksen: "turnamen GSL",
   deskripsi:

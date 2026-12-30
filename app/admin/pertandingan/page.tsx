@@ -32,6 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       {k && data && (
         <>
           <p className="mt-4">{k.name}: {data.laga.length} pertandingan, {data.tim.filter((t) => t.status === "disetujui").length} tim disetujui.</p>
+          <Link href={`/admin/pertandingan/poster?k=${k.id}`} className="mt-3 inline-block rounded border-2 border-tinta px-5 py-2.5 font-bold">Poster Match Day</Link>
           {bolehJadwal && (
             <details className="mt-4 rounded-lg border border-gray-200 bg-white p-5" open={data.laga.length === 0}>
               <summary className="cursor-pointer font-bold">+ Tambah pertandingan</summary>

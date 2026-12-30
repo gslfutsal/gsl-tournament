@@ -134,7 +134,7 @@ export default async function Page({ params, searchParams }: Props) {
       </div>
 
       <section className={kotak}>
-        <h2 className="font-bold">Poster Full Time &amp; Match Day</h2>
+        <h2 className="font-bold">Poster event ini</h2>
         <form action={unggahGambar} className="mt-3">
           <input type="hidden" name="id" value={k.id} />
           <input type="hidden" name="jenis" value="poster" />
@@ -167,7 +167,7 @@ export default async function Page({ params, searchParams }: Props) {
             {sponsor.map((s) => (
               <label key={s.id} className="mt-1 flex items-center gap-3">
                 <input type="checkbox" name="sponsor" value={s.id} defaultChecked={k.poster_sponsor_ids?.includes(s.id)} className="h-5 w-5" />
-                {s.name} ({s.kind === "support" ? "support" : "sponsor"})
+                {s.name} ({s.kind === "media" ? "media partner" : s.kind === "support" ? "support" : "sponsor"})
               </label>
             ))}
           </fieldset>

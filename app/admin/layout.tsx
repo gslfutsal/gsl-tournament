@@ -27,6 +27,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     ...(superAdmin || peran.includes("finance_admin") ? [{ href: "/admin/rekening", label: "Rekening" }] : []),
     ...(superAdmin
       ? [
+          { href: "/admin/simulasi", label: "Simulasi" },
           { href: "/admin/logo", label: "Logo & WhatsApp" },
           { href: "/admin/pengguna", label: "Pengguna & Peran" },
           { href: "/admin/audit", label: "Catatan Aktivitas" },

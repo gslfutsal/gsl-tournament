@@ -12,7 +12,7 @@ export default async function Page() {
   };
 
   const kartu = [
-    { label: "Total kompetisi", nilai: await hitung("competitions") },
+    { label: "Total kompetisi", nilai: angka(await supabase.from("competitions").select("*", { count: "exact", head: true }).eq("is_simulation", false)) },
     { label: "Total kategori", nilai: await hitung("categories") },
     ...(superAdmin ? [{ label: "Akun terdaftar", nilai: await hitung("profiles") }] : []),
   ];

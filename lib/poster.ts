@@ -14,9 +14,9 @@ export type LagaPoster = { jam: string; babak: string; timA: string; timB: strin
 export type DataMatchDay = Gaya & { kompetisi: string; tanggal: string; venue: string; laga: LagaPoster[]; instagram: string };
 
 type C = CanvasRenderingContext2D;
-const L = 1080, T = 1350, MERAH = "#c9131f", TINTA = "#1d1d22", EMAS = "#c9a04a";
+export const L = 1080, T = 1350, MERAH = "#c9131f", TINTA = "#1d1d22", EMAS = "#c9a04a";
 
-function tulis(c: C, teks: string, x: number, y: number, font: string, warna: string, maks = 0, rata: CanvasTextAlign = "center", jarak = 0) {
+export function tulis(c: C, teks: string, x: number, y: number, font: string, warna: string, maks = 0, rata: CanvasTextAlign = "center", jarak = 0) {
   c.font = font;
   c.fillStyle = warna;
   c.textAlign = rata;
@@ -35,20 +35,20 @@ function tulis(c: C, teks: string, x: number, y: number, font: string, warna: st
   c.letterSpacing = "0px";
 }
 
-function kotak(c: C, x: number, y: number, w: number, h: number, r: number, warna: string) {
+export function kotak(c: C, x: number, y: number, w: number, h: number, r: number, warna: string) {
   c.fillStyle = warna;
   c.beginPath();
   c.roundRect(x, y, w, h, r);
   c.fill();
 }
 
-function muat(c: C, g: Logo, x: number, y: number, w: number, h: number) {
+export function muat(c: C, g: Logo, x: number, y: number, w: number, h: number) {
   const k = Math.min(w / g.width, h / g.height);
   c.drawImage(g, x + (w - g.width * k) / 2, y + (h - g.height * k) / 2, g.width * k, g.height * k);
 }
 
 // Logo tim, atau huruf awal nama kalau logonya tidak ada
-function logoTim(c: C, g: Logo | null, nama: string, x: number, y: number, ukuran: number, h: Huruf) {
+export function logoTim(c: C, g: Logo | null, nama: string, x: number, y: number, ukuran: number, h: Huruf) {
   if (g) return muat(c, g, x - ukuran / 2, y - ukuran / 2, ukuran, ukuran);
   c.beginPath();
   c.arc(x, y, ukuran / 2 - 2, 0, Math.PI * 2);
@@ -61,7 +61,7 @@ function logoTim(c: C, g: Logo | null, nama: string, x: number, y: number, ukura
 }
 
 // Warna tulisan yang langsung berada di atas latar
-const warnaTulisan = (d: Gaya) => (d.latar && d.terang ? "#ffffff" : TINTA);
+export const warnaTulisan = (d: Gaya) => (d.latar && d.terang ? "#ffffff" : TINTA);
 
 function instagramAtas(c: C, instagram: string, warna: string, h: Huruf) {
   if (!instagram) return;
@@ -79,7 +79,7 @@ function instagramAtas(c: C, instagram: string, warna: string, h: Huruf) {
   c.fillRect(x + 19, 57, 4, 4);
 }
 
-function latar(c: C, d: Gaya & { instagram: string }, h: Huruf) {
+export function latar(c: C, d: Gaya & { instagram: string }, h: Huruf) {
   if (d.latar) {
     // Gambar menutupi seluruh poster, kelebihannya terpotong di tepi
     const k = Math.max(L / d.latar.width, T / d.latar.height);

@@ -26,8 +26,9 @@ export async function dataPoster(supabase: Db, idTim: (string | null)[], aturan:
   return {
     latar: urlMedia(aturan.poster_bg_path ?? null),
     terang: Boolean(aturan.poster_light_text),
-    sponsor: logo.filter((x) => x.kind !== "support").map((x) => urlMedia(x.logo_path)!),
+    sponsor: logo.filter((x) => x.kind !== "support" && x.kind !== "media").map((x) => urlMedia(x.logo_path)!),
     support: logo.filter((x) => x.kind === "support").map((x) => urlMedia(x.logo_path)!),
+    media: logo.filter((x) => x.kind === "media").map((x) => urlMedia(x.logo_path)!),
     logoTim: (id: string | null) => (id ? (tim.get(id) ?? null) : null),
   };
 }

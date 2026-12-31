@@ -129,6 +129,7 @@ export default async function Home() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/daftar" className="rounded bg-merah px-6 py-3 font-bold text-white">Daftar Tim</Link>
             <Link href="/status" className="rounded border-2 border-white px-6 py-2.5 font-bold">Cek Status</Link>
+            <Link href="/cara-daftar" className="rounded border-2 border-white px-6 py-2.5 font-bold">Cara Daftar &amp; FAQ</Link>
           </div>
           <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {langkah.map(([judul, teks], i) => (

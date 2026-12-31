@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ g
   if (supabaseSiap) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
-    if (data?.claims) redirect("/akun");
+    if (data?.claims) redirect("/admin");
   }
 
   const input = "rounded border border-gray-300 px-4 py-3";

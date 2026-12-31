@@ -12,7 +12,7 @@ export async function masuk(form: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect("/login?gagal=1");
-  redirect("/akun");
+  redirect("/admin");
 }
 
 export async function keluar() {

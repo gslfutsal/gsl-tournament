@@ -1,5 +1,6 @@
 import Link from "next/link";
 import TournamentList from "@/components/TournamentList";
+import TurnamenTerdekat from "@/components/TurnamenTerdekat";
 import MatchCenter from "@/components/MatchCenter";
 import { site } from "@/lib/data";
 import { namaTampil, tanggal, urlMedia } from "@/lib/format";
@@ -8,7 +9,7 @@ import SponsorBerjalan from "@/components/SponsorBerjalan";
 import { Angka, InfoEvent } from "@/components/InfoEvent";
 import { fotoBeranda, teksBeranda } from "@/lib/logo";
 import KartuBerita from "@/components/KartuBerita";
-import { beritaUmum, jadwalUmum, kompetisiUmum, sponsorUmum } from "@/lib/publik";
+import { beritaUmum, jadwalUmum, kompetisiUmum, pesertaUmum, sponsorUmum } from "@/lib/publik";
 import { bagikan } from "@/lib/bagikan";
 import { logoAdmin } from "@/lib/logo";
 import type { Kompetisi } from "@/lib/format";
@@ -26,6 +27,11 @@ const h2 = "font-judul text-4xl font-extrabold uppercase leading-none md:text-5x
 const pilihUtama = (items: Kompetisi[] | null) =>
   ["ongoing", "upcoming", "finished"].map((s) => items?.find((k) => k.status === s)).find(Boolean);
 
+// Yang sedang berlangsung lebih dulu, lalu yang tanggal mulainya paling dekat.
+const terdekat = (items: Kompetisi[] | null) =>
+  items?.find((k) => k.status === "ongoing") ??
+  items?.filter((k) => k.status === "upcoming").sort((a, b) => (a.start_date ?? "9999").localeCompare(b.start_date ?? "9999"))[0];
+
 export async function generateMetadata(): Promise<Metadata> {
   const utama = pilihUtama(await kompetisiUmum());
   const judul = utama ? namaTampil(utama) : site.nama;
@@ -41,6 +47,9 @@ export default async function Home() {
   const judul = teks?.hero_title || (utama ? namaTampil(utama) : `${site.judul} ${site.judulAksen}`);
   const subjudul = teks?.hero_subtitle || (utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi);
   const teksKhusus = Boolean(teks?.hero_title || teks?.hero_subtitle);
+  const adaLaga = Boolean(laga?.some((l) => l.status === "selesai" || l.waktu));
+  const dekat = terdekat(items);
+  const pesertaDekat = dekat ? await pesertaUmum(dekat.id) : null;
   return (
     <>
       {/* Web: foto suasana */}
@@ -102,26 +111,25 @@ export default async function Home() {
         </div>
       </div>
 
-      <section id="sponsor" className="bg-[#221a1d] py-12 text-white">
+      {sponsor.length > 0 && <section id="sponsor" className="bg-[#221a1d] py-12 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={h2}>Sponsor &amp; mitra</h2>
           <div className="mt-3 h-1 w-40 bg-gradient-to-r from-emas to-transparent" />
-          {sponsor.length === 0 && <p className="mt-6 text-gray-300">Belum ada sponsor yang diumumkan.</p>}
         </div>
-        {sponsor.length > 0 && <SponsorBerjalan sponsor={sponsor} />}
-      </section>
+        <SponsorBerjalan sponsor={sponsor} />
+      </section>}
 
       <section className="bg-abu py-14">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={`${h2} mb-6`}>Turnamen GSL</h2>
-          <TournamentList items={items} />
+          <TournamentList items={items} samping={dekat && <TurnamenTerdekat k={dekat} data={pesertaDekat} />} idSamping={dekat?.id} />
         </div>
       </section>
 
-      <section id="pertandingan" className="mx-auto max-w-7xl px-5 py-16">
+      {adaLaga && <section id="pertandingan" className="mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Pusat pertandingan</h2>
         <MatchCenter laga={laga ?? []} />
-      </section>
+      </section>}
 
       <section id="daftar" className="bg-tinta py-16 text-white">
         <div className="mx-auto max-w-7xl px-5">
@@ -142,15 +150,14 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="berita" className="mx-auto max-w-7xl px-5 py-16">
+      {berita.length > 0 && <section id="berita" className="mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Berita &amp; dokumentasi</h2>
-        {berita.length === 0 && <p className="mt-4 text-gray-700">Belum ada berita yang diterbitkan.</p>}
         <ul className="mt-6 grid gap-5 sm:grid-cols-3">{berita.map((b) => <KartuBerita key={b.id} b={b} />)}</ul>
         <div className="mt-6 flex flex-wrap gap-5 font-semibold text-merah underline">
           <Link href="/berita">Semua berita</Link>
           <Link href="/dokumentasi">Foto dokumentasi</Link>
         </div>
-      </section>
+      </section>}
 
     </>
   );

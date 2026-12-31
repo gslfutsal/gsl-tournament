@@ -53,6 +53,8 @@ export async function simpanKompetisi(f: FormData) {
     registration_status: teks(f, "registration_status"),
     match_format: teks(f, "match_format"),
     group_qualifiers: f.get("group_qualifiers") === "1" ? 1 : 2,
+    max_players: Number(f.get("max_players") || 15),
+    max_officials: Number(f.get("max_officials") || 0),
     rules: teks(f, "rules", 20000),
     main_sponsor: teks(f, "main_sponsor", 80),
     status: String(f.get("status") ?? ""),
@@ -62,6 +64,8 @@ export async function simpanKompetisi(f: FormData) {
     !data.name ||
     !data.slug ||
     [data.team_quota, data.duration_days, data.registration_fee].some(Number.isNaN) ||
+    !Number.isInteger(data.max_players) || data.max_players < 10 || data.max_players > 30 ||
+    !Number.isInteger(data.max_officials) || data.max_officials < 0 || data.max_officials > 10 ||
     !["upcoming", "ongoing", "finished"].includes(data.status) ||
     (data.registration_status && !statusDaftar.includes(data.registration_status)) ||
     (data.match_format && !formatLaga.includes(data.match_format))

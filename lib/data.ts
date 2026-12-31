@@ -3,7 +3,7 @@
 // Teks kosong ("") berarti data belum ada. Jangan diisi data perkiraan.
 
 export const site = {
-  nama: "GSL Tournament",
+  nama: "GSL Competition",
   organisasi: "Galeri Sepakbola Lampung",
   alamatWeb: "https://www.gslcompetition.my.id",
   instagramPoster: "gslcompetition",
@@ -12,7 +12,7 @@ export const site = {
   deskripsi:
     "Informasi turnamen, jadwal, dan hasil pertandingan kompetisi Galeri Sepakbola Lampung di satu tempat.",
   // Isi bila sudah resmi. Yang kosong tidak ditampilkan.
-  kontak: { whatsapp: "", email: "", alamat: "", instagram: "" },
+  kontak: { whatsapp: "", email: "", alamat: "", instagram: "gslcompetition" },
 };
 
 export type Status = "Akan datang" | "Berlangsung" | "Selesai";

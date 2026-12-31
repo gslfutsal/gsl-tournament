@@ -11,8 +11,10 @@ const jelajah = [
   { href: "/dokumentasi", label: "Dokumentasi" },
 ];
 const informasi = [
+  { href: "/cara-daftar", label: "Cara Daftar & FAQ" },
   { href: "/status", label: "Cek Status Pendaftaran" },
   { href: "/#sponsor", label: "Sponsor" },
+  { href: "/privasi", label: "Kebijakan Privasi" },
 ];
 const judul = "mb-3 font-judul text-xl font-extrabold uppercase text-[#ffe3a1]";
 const tautan = "inline-block py-1.5 hover:underline";

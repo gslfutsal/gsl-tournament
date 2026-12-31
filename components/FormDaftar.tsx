@@ -223,7 +223,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
 
       <label className="flex gap-3">
         <input type="checkbox" name="setuju" required className="mt-1 h-5 w-5 shrink-0" />
-        <span>Saya menyatakan data ini benar, orang tua atau wali setiap peserta di bawah umur sudah menyetujui pendaftaran, dan data boleh dipakai panitia untuk keperluan turnamen ini.</span>
+        <span>Saya menyatakan data ini benar, orang tua atau wali setiap peserta di bawah umur sudah menyetujui pendaftaran, dan data boleh dipakai panitia untuk keperluan turnamen ini sesuai <Link href="/privasi" target="_blank" className="font-semibold text-merah underline">Kebijakan Privasi</Link>.</span>
       </label>
       <Captcha key={ulang} onToken={setToken} />
       {galat && <p role="alert" className="rounded border border-merah bg-white p-3 font-semibold text-merah">{galat}</p>}

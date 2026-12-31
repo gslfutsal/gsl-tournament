@@ -3,7 +3,7 @@
 import { Anton, Barlow } from "next/font/google";
 import { useEffect, useRef, useState } from "react";
 import { areaSponsor, fullTime, matchDay, muatPerGambar, type Huruf, type Logo, type Sponsor } from "@/lib/poster";
-import { bagan, jumlahHalamanBagan, klasemen, posterSponsor } from "@/lib/poster-lain";
+import { bagan, jumlahHalamanBagan, klasemen, peserta, posterSponsor } from "@/lib/poster-lain";
 
 const anton = Anton({ weight: "400", subsets: ["latin"] });
 const barlow = Barlow({ weight: ["600", "700", "800"], style: ["normal", "italic"], subsets: ["latin"] });
@@ -31,9 +31,10 @@ type Props = {
       data: { laga: { babak: string; slot: number; status: string; timA: string | null; timB: string | null; logoA: string | null; logoB: string | null; skorA: number | null; skorB: number | null; penA: number | null; penB: number | null }[] };
     }
   | { jenis: "sponsor"; data: null }
+  | { jenis: "peserta"; data: { tim: { nama: string; sekolah: string; logo: string | null }[] } }
 );
 
-const namaTombol = { fulltime: "Full Time", matchday: "Match Day", klasemen: "Klasemen", bagan: "Bagan", sponsor: "Sponsor" };
+const namaTombol = { fulltime: "Full Time", matchday: "Match Day", klasemen: "Klasemen", bagan: "Bagan", sponsor: "Sponsor", peserta: "Team List" };
 
 async function ambil(alamat: string | null): Promise<Logo | null> {
   if (!alamat) return null;
@@ -95,6 +96,9 @@ export default function Poster(props: Props) {
       } else if (props.jenis === "bagan") {
         const laga = await Promise.all(props.data.laga.map(async (l) => ({ ...l, logoA: await ambil(l.logoA), logoB: await ambil(l.logoB) })));
         for (let i = 0; i < jumlahHalamanBagan(laga); i++) gambarkan((c) => bagan(c, { ...kepala, laga }, bawah, h, i));
+      } else if (props.jenis === "peserta") {
+        const tim = await Promise.all(props.data.tim.map(async (t) => ({ ...t, logo: await ambil(t.logo) })));
+        gambarkan((c) => peserta(c, { ...kepala, tim }, bawah, h));
       } else {
         gambarkan((c) => posterSponsor(c, kepala, { sponsor, support, media }, h));
       }

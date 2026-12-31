@@ -11,13 +11,13 @@ import Captcha from "@/components/Captcha";
 import InputFoto from "@/components/InputFoto";
 
 type Rekening = { id: string; bank_name: string; account_number: string; account_holder: string };
-type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; umum: boolean; kategori: Kategori[]; rekening: Rekening[] };
+type Props = { namaKompetisi: string; kompetisiId: string; biaya: number; umum: boolean; kategori: Kategori[]; rekening: Rekening[]; maksPemain: number; maksOfficial: number };
 
 const input = "w-full rounded border border-gray-300 bg-white px-3 py-3 font-normal";
 const kotak = "min-w-0 rounded-lg border border-gray-200 bg-white p-5";
 const urut = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
-export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, kategori, rekening }: Props) {
+export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, kategori, rekening, maksPemain, maksOfficial }: Props) {
   const [pemain, setPemain] = useState(urut(10));
   const [official, setOfficial] = useState<number[]>([]);
   const [proses, setProses] = useState("");
@@ -162,7 +162,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
         {teks("Email", "manager_email", "email", { maxLength: 254 })}
       </fieldset>
 
-      <p className="font-semibold">Pemain: {pemain.length} dari maksimal 15 (minimal 10, termasuk tepat 2 kiper)</p>
+      <p className="font-semibold">Pemain: {pemain.length} dari maksimal {maksPemain} (minimal 10, termasuk tepat 2 kiper)</p>
       {pemain.map((i, n) => (
         <fieldset key={i} className={`${kotak} grid gap-4 sm:grid-cols-2`}>
           <legend className="px-1 font-bold">Pemain {n + 1}</legend>
@@ -186,11 +186,11 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
           )}
         </fieldset>
       ))}
-      {pemain.length < 15 && (
+      {pemain.length < maksPemain && (
         <button type="button" onClick={() => setPemain([...pemain, Math.max(...pemain) + 1])} className={kecil}>+ Tambah pemain</button>
       )}
 
-      <p className="font-semibold">Official: maksimal 3 orang</p>
+      {maksOfficial > 0 && <p className="font-semibold">Official: maksimal {maksOfficial} orang</p>}
       {official.map((i) => (
         <fieldset key={i} className={`${kotak} grid gap-4 sm:grid-cols-3`}>
           <legend className="px-1 font-bold">Official</legend>
@@ -200,7 +200,7 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
           <button type="button" onClick={() => setOfficial(official.filter((x) => x !== i))} className={`${kecil} text-merah`}>Hapus official ini</button>
         </fieldset>
       ))}
-      {official.length < 3 && (
+      {official.length < maksOfficial && (
         <button type="button" onClick={() => setOfficial([...official, Math.max(0, ...official) + 1])} className={kecil}>+ Tambah official</button>
       )}
 

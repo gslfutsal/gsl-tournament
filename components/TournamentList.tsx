@@ -2,12 +2,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { biaya, namaStatus, namaTampil, tanggal, urlMedia, type Kompetisi } from "@/lib/format";
 
 const pilihan = ["Semua", "Akan datang", "Berlangsung", "Selesai"];
 
-export default function TournamentList({ items }: { items: Kompetisi[] | null }) {
+// Lebar panel samping mengikuti sisa kolom. Kalau kartu sudah 4 atau lebih, panel tidak tampil.
+const lebar = ["", "lg:col-span-3", "lg:col-span-2", "lg:col-span-1"];
+
+export default function TournamentList({ items, samping, idSamping }: { items: Kompetisi[] | null; samping?: ReactNode; idSamping?: string }) {
   const [aktif, setAktif] = useState("Semua");
   if (!items) return <p className="rounded-2xl bg-white p-8">Data turnamen sedang tidak bisa dimuat. Coba lagi nanti.</p>;
   const hasil = items.filter((k) => aktif === "Semua" || namaStatus[k.status] === aktif);
@@ -60,6 +63,9 @@ export default function TournamentList({ items }: { items: Kompetisi[] | null })
             </div>
           </li>
         ))}
+        {samping && hasil.length < 4 && hasil.some((k) => k.id === idSamping) && (
+          <li className={`hidden lg:block ${lebar[hasil.length]}`}>{samping}</li>
+        )}
       </ul>
     </>
   );

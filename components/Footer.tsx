@@ -2,6 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import { site } from "@/lib/data";
 import { waAdmin } from "@/lib/logo";
+import { sponsorUmum } from "@/lib/publik";
 
 const jelajah = [
   { href: "/", label: "Beranda" },
@@ -21,7 +22,7 @@ const judul = "mb-3 font-judul text-xl font-extrabold uppercase text-[#ffe3a1]";
 const tautan = "inline-block py-1.5 hover:underline";
 
 export default async function Footer() {
-  const wa = await waAdmin();
+  const [wa, sponsor] = await Promise.all([waAdmin(), sponsorUmum()]);
   const { email, alamat, instagram } = site.kontak;
   const daftar = (isi: { href: string; label: string }[]) => (
     <ul>
@@ -50,7 +51,7 @@ export default async function Footer() {
         </nav>
         <nav aria-label="Informasi">
           <h2 className={judul}>Informasi</h2>
-          {daftar(informasi)}
+          {daftar(informasi.filter((m) => sponsor.length > 0 || m.href !== "/#sponsor"))}
         </nav>
         <div>
           <h2 className={judul}>Hubungi kami</h2>

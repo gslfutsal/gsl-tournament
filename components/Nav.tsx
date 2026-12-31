@@ -12,7 +12,7 @@ const menu = [
   { href: "/#sponsor", label: "Sponsor" },
 ];
 
-export default function Nav() {
+export default function Nav({ adaSponsor }: { adaSponsor: boolean }) {
   const [buka, setBuka] = useState(false);
   return (
     <>
@@ -21,7 +21,7 @@ export default function Nav() {
         aria-label="Menu utama"
         className={`${buka ? "flex" : "hidden"} absolute left-0 right-0 top-full flex-col border-b border-gray-200 bg-white px-5 py-2 font-semibold shadow-lg lg:static lg:flex lg:flex-row lg:gap-5 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none xl:gap-8`}
       >
-        {menu.map((m) => (
+        {menu.filter((m) => adaSponsor || m.href !== "/#sponsor").map((m) => (
           <Link key={m.href} href={m.href} onClick={() => setBuka(false)} className="py-3 hover:text-merah lg:whitespace-nowrap lg:hover:text-emas">
             {m.label}
           </Link>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AturLogoTim from "@/components/AturLogoTim";
 import { wajibStaf } from "@/lib/auth";
+import { site } from "@/lib/data";
 import { hapusPendaftaran, putuskan, putuskanBayar } from "../actions";
 
 type Pemain = { id: string; idx: number; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
@@ -44,6 +45,26 @@ export default async function Page({ params, searchParams }: Props) {
   );
   const lihat = (n: string, label: string) =>
     tautan[n] && <a href={tautan[n]} target="_blank" rel="noreferrer" className="font-semibold text-merah underline">{label}</a>;
+
+  // Pesan WhatsApp siap kirim, mengikuti status yang tersimpan sekarang.
+  const kabar = [
+    `Halo ${r.manager_name}, kami dari panitia ${r.competitions?.name ?? site.nama}.`,
+    "",
+    r.status === "disetujui"
+      ? `Pendaftaran tim *${r.team}* (${r.school}) sudah *DISETUJUI*. Tim Anda resmi terdaftar.`
+      : r.status === "ditolak"
+        ? `Mohon maaf, pendaftaran tim *${r.team}* (${r.school}) *belum dapat kami terima*.`
+        : r.payment_status === "ditolak"
+          ? `Bukti transfer tim *${r.team}* (${r.school}) belum bisa kami terima. Mohon kirim ulang bukti transfer yang benar lewat chat ini.`
+          : `Pendaftaran tim *${r.team}* (${r.school}) sudah kami terima dan *menunggu verifikasi*.`,
+    r.admin_note ? `Catatan panitia: ${r.admin_note}` : null,
+    "",
+    `Nomor registrasi: ${r.reg_no}`,
+    `Cek status: ${site.alamatWeb}/status`,
+    "",
+    "Terima kasih.",
+  ].filter((x) => x !== null).join("\n");
+  const waManajer = String(r.manager_wa ?? "").replace(/\D/g, "").replace(/^0/, "62");
 
   return (
     <>
@@ -115,6 +136,21 @@ export default async function Page({ params, searchParams }: Props) {
           <button type="submit" name="keputusan" value="menunggu" className={tombol}>Kembalikan ke menunggu</button>
         </div>
       </form>
+
+      {waManajer && (
+        <section className={kotak}>
+          <p className="font-bold">Kabari manajer</p>
+          <p className="mt-1 text-sm">Simpan keputusan dulu, lalu tekan tombol ini. WhatsApp terbuka dengan pesan yang sudah terisi, tinggal kirim.</p>
+          <a
+            href={`https://wa.me/${waManajer}?text=${encodeURIComponent(kabar)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-block rounded bg-[#0c6b4f] px-6 py-3 font-bold text-white"
+          >
+            Kabari lewat WA
+          </a>
+        </section>
+      )}
 
       {superAdmin && (
         <form action={hapusPendaftaran} className={kotak}>

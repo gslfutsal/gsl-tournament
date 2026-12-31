@@ -23,9 +23,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <Link href={`/admin/pendaftaran/${id}`} className="font-semibold text-merah">← Kembali</Link>
       <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">Ubah data {r.team}</h1>
-      <p className="mt-2">Pemain 10 sampai 15 orang, tepat 2 kiper, nomor punggung tidak boleh sama. Official maksimal 3.</p>
+      <p className="mt-2">Pemain 10 sampai {r.competitions?.max_players ?? 15} orang, tepat 2 kiper, nomor punggung tidak boleh sama. Official maksimal {r.competitions?.max_officials ?? 3}.</p>
       <p className="mt-1">Kalau jumlah pemain sudah 10, tambahkan pemain pengganti dulu, baru tombol hapus muncul.</p>
-      <FormUbahTim umum={r.competitions?.identity_doc === "ktp"} regId={id} tim={r} pemain={pemain} official={(c.data ?? []) as unknown as OfficialAwal[]} />
+      <FormUbahTim maksPemain={r.competitions?.max_players ?? 15} maksOfficial={r.competitions?.max_officials ?? 3} umum={r.competitions?.identity_doc === "ktp"} regId={id} tim={r} pemain={pemain} official={(c.data ?? []) as unknown as OfficialAwal[]} />
     </>
   );
 }

@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main>{children}</main>
         <Footer />
-        {wa && <TombolWA nomor={wa} />}
+        <TombolWA nomor={wa} instagram={site.kontak.instagram} />
       </body>
     </html>
   );

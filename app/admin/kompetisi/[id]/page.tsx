@@ -76,6 +76,14 @@ export default async function Page({ params, searchParams }: Props) {
           </select>
         </label>
         {isian("Kuota tim", "team_quota", "number", 1)}
+        <label className="font-semibold">
+          Maksimal pemain per tim (10 sampai 30)
+          <input name="max_players" type="number" required min={10} max={30} defaultValue={k.max_players ?? 15} className={input} />
+        </label>
+        <label className="font-semibold">
+          Maksimal official per tim (0 sampai 10)
+          <input name="max_officials" type="number" required min={0} max={10} defaultValue={k.max_officials ?? 3} className={input} />
+        </label>
         {isian("Durasi (hari)", "duration_days", "number", 1)}
         {isian("Tanggal mulai", "start_date", "date")}
         {isian("Tanggal selesai", "end_date", "date")}

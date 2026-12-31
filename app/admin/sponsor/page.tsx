@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
+import AturLogo from "@/components/AturLogo";
 import { urlMedia } from "@/lib/format";
 import type { Sponsor } from "@/lib/konten";
 import { wajibMedia } from "@/lib/media";
-import { hapusSponsor, simpanSponsor } from "./actions";
+import { gantiLogo, hapusSponsor, simpanSponsor } from "./actions";
 
 const kotak = "mt-4 rounded-lg border border-gray-200 bg-white p-5";
 const input = "mt-1 w-full rounded border border-gray-300 px-3 py-2.5 font-normal";
@@ -36,13 +37,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
       {pesan && <p role="status" className="mt-3 rounded border border-emas bg-white p-3 font-semibold">{pesan.slice(0, 200)}</p>}
       <form action={simpanSponsor} className={`${kotak} grid gap-4 sm:grid-cols-2`}>
         {isian()}
-        <label className="font-semibold">Logo (PNG, JPG, WebP, maksimal 3 MB)<input type="file" name="file" required accept="image/png,image/jpeg,image/webp" className="mt-2 block w-full font-normal" /></label>
+        <div className="font-semibold sm:col-span-2">Logo (PNG, JPG, WebP)<AturLogo /></div>
         <button type="submit" className="rounded bg-merah px-6 py-3 font-bold text-white sm:col-span-2">Tambah sponsor</button>
       </form>
       {daftar.length === 0 && <p className="mt-6">Belum ada sponsor.</p>}
       {daftar.map((s) => (
         <div key={s.id} className={kotak}>
           <img src={urlMedia(s.logo_path)!} alt={s.name} className="h-16 w-auto" />
+          <form key={s.logo_path} action={gantiLogo} className="mt-3">
+            <input type="hidden" name="id" value={s.id} />
+            <AturLogo url={urlMedia(s.logo_path)!} tombolSimpan="Simpan ukuran logo" />
+          </form>
           <form action={simpanSponsor} className="mt-3 grid gap-3 sm:grid-cols-3">
             <input type="hidden" name="id" value={s.id} />
             {isian(s)}

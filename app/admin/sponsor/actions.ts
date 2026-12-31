@@ -33,6 +33,23 @@ export async function simpanSponsor(f: FormData) {
   ke(r.error ? "Gagal menyimpan. Pastikan 23-poster.sql sudah dijalankan." : "Logo ditambahkan.");
 }
 
+// Mengganti gambar logo dengan versi yang ukurannya sudah diatur.
+export async function gantiLogo(f: FormData) {
+  const { supabase } = await wajibMedia();
+  const id = String(f.get("id") ?? "");
+  const file = f.get("file");
+  if (!uuid.test(id) || !(file instanceof File) || file.size === 0) ke("Atur ukuran logonya dulu.");
+  const lama = await supabase.from("sponsors").select("logo_path").eq("id", id).maybeSingle();
+  const bekas = (lama.data as unknown as { logo_path: string } | null)?.logo_path;
+  if (!bekas) ke("Logo tidak ditemukan.");
+  const u = await unggahSitus(supabase, "sponsor", file as File);
+  if (!u.path) ke(u.galat!);
+  const r = await supabase.from("sponsors").update({ logo_path: u.path }).eq("id", id).select("id");
+  const gagal = Boolean(r.error) || !r.data?.length;
+  await supabase.storage.from("media").remove([gagal ? u.path! : bekas!]);
+  ke(gagal ? "Gagal menyimpan." : "Ukuran logo disimpan.");
+}
+
 export async function hapusSponsor(f: FormData) {
   const { supabase } = await wajibMedia();
   const id = String(f.get("id") ?? "");

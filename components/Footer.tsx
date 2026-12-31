@@ -7,6 +7,7 @@ const jelajah = [
   { href: "/", label: "Beranda" },
   { href: "/tournaments", label: "Turnamen" },
   { href: "/jadwal", label: "Jadwal & Hasil" },
+  { href: "/juara", label: "Daftar Juara" },
   { href: "/berita", label: "Berita" },
   { href: "/dokumentasi", label: "Dokumentasi" },
 ];

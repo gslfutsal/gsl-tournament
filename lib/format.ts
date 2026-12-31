@@ -10,6 +10,8 @@ export type Kompetisi = {
   poster_bg_path?: string | null;
   poster_light_text?: boolean;
   poster_sponsor_ids?: string[] | null;
+  max_players?: number;
+  max_officials?: number;
   team_quota: number | null;
   duration_days: number | null;
   start_date: string | null;

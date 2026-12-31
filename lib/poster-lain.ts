@@ -252,3 +252,41 @@ export function posterSponsor(c: C, d: Kepala, p: Partner, h: Huruf) {
   kotak(c, 540 - lebar / 2, 1225, lebar, 56, 10, TINTA);
   tulis(c, tagar, 540, 1263, `800 30px ${h.isi}`, "#fff", lebar - 50);
 }
+
+export type DataPeserta = Kepala & { tim: { nama: string; sekolah: string; logo: Logo | null }[] };
+
+// Semua tim terdaftar dalam satu gambar: 2 kolom sampai 16 tim, 3 kolom sampai 30, lebih dari itu 4 kolom.
+export function peserta(c: C, d: DataPeserta, s: Sponsor, h: Huruf) {
+  latar(c, d, h);
+  const warna = warnaTulisan(d);
+  const atas = areaSponsor(c, s, h, warna);
+  judul(c, "TEAM ", "LIST", 124, d, h);
+  const n = d.tim.length;
+  if (!n) return;
+  const kol = n <= 16 ? 2 : n <= 30 ? 3 : 4;
+  const baris = Math.ceil(n / kol);
+  const sela = baris > 8 ? 8 : 14;
+  const w = (920 - sela * (kol - 1)) / kol;
+  const t = Math.min(96, (atas - 20 - 320 - sela * (baris - 1)) / baris);
+  const mulai = 320 + Math.max(0, (atas - 20 - 320 - (baris * (t + sela) - sela)) / 2);
+  const f = Math.min(1, t / 80);
+  d.tim.forEach((p, i) => {
+    const deret = Math.floor(i / kol);
+    const isiDeret = Math.min(kol, n - deret * kol); // deret terakhir yang tidak penuh diletakkan di tengah
+    const x = 540 - (isiDeret * (w + sela) - sela) / 2 + (i % kol) * (w + sela);
+    const y = mulai + deret * (t + sela);
+    bayang(c, true);
+    kotak(c, x, y, w, t, 12, "#fff");
+    bayang(c, false);
+    c.fillStyle = MERAH;
+    c.beginPath();
+    c.roundRect(x, y, 9, t, [12, 0, 0, 12]);
+    c.fill();
+    const r = Math.min(t - 16, kol === 4 ? 46 : 72);
+    logoTim(c, p.logo, p.nama, x + 20 + r / 2, y + t / 2, r, h);
+    const xt = x + r + 32, lebar = x + w - xt - 10;
+    const besar = (kol === 2 ? 28 : kol === 3 ? 22 : 18) * Math.max(f, 0.75);
+    tulis(c, p.nama.toUpperCase(), xt, y + t / 2 + (p.sekolah ? -2 : besar * 0.36), `italic 800 ${besar}px ${h.isi}`, TINTA, lebar, "left");
+    if (p.sekolah) tulis(c, p.sekolah, xt, y + t / 2 + besar * 0.85, `600 ${besar * 0.65}px ${h.isi}`, "#6b7079", lebar, "left");
+  });
+}

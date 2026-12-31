@@ -24,7 +24,9 @@ export default async function Page({ searchParams }: Props) {
   const laga = berjadwal.filter((l) => wib(l.waktu!).slice(0, 10) === tgl).sort((a, b) => a.waktu!.localeCompare(b.waktu!));
   const bagan = data.laga.filter((l) => l.slot);
   const grup = [...new Set(klasemen.map((b) => b.grup))].sort();
-  const p = await dataPoster(supabase, data.laga.flatMap((l) => [l.id_a, l.id_b]), k as AturanPoster);
+  const daftar = await supabase.from("registrations").select("id,team,school").eq("competition_id", k.id).eq("status", "disetujui").order("team");
+  const terdaftar = (daftar.data ?? []) as unknown as { id: string; team: string; school: string }[];
+  const p = await dataPoster(supabase, [...data.laga.flatMap((l) => [l.id_a, l.id_b]), ...terdaftar.map((t) => t.id)], k as AturanPoster);
   const umum = { kompetisi: info.name, instagram: site.instagramPoster, latar: p.latar, terang: p.terang, sponsor: p.sponsor, support: p.support, media: p.media };
 
   return (
@@ -32,6 +34,23 @@ export default async function Page({ searchParams }: Props) {
       <Link href={`/admin/pertandingan?k=${k.id}`} className="font-semibold text-merah">← Semua pertandingan</Link>
       <h1 className="mt-2 font-judul text-4xl font-extrabold uppercase">Poster</h1>
       <p className="mt-2">{info.name}. Poster Full Time ada di halaman masing-masing pertandingan.</p>
+
+      <section className={kotak}>
+        <h2 className="mb-3 font-bold">Daftar tim (Team List)</h2>
+        {terdaftar.length === 0 ? (
+          <p>Belum ada tim yang disetujui, atau akun ini tidak berhak melihat pendaftaran.</p>
+        ) : (
+          <>
+            <p className="mb-3">{terdaftar.length} tim yang sudah disetujui.</p>
+            <Poster
+              {...umum}
+              jenis="peserta"
+              namaFile="Team List"
+              data={{ tim: terdaftar.map((t) => ({ nama: t.team, sekolah: t.school, logo: p.logoTim(t.id) })) }}
+            />
+          </>
+        )}
+      </section>
 
       <section className={kotak}>
         <h2 className="mb-3 font-bold">Match Day</h2>

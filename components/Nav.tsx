@@ -10,7 +10,6 @@ const menu = [
   { href: "/berita", label: "Berita" },
   { href: "/dokumentasi", label: "Dokumentasi" },
   { href: "/#sponsor", label: "Sponsor" },
-  { href: "/login", label: "Masuk" },
 ];
 
 export default function Nav() {
@@ -28,9 +27,6 @@ export default function Nav() {
           </Link>
         ))}
       </nav>
-      <Link href="/daftar" onClick={() => setBuka(false)} className="shrink-0 rounded-full bg-merah px-5 py-2.5 text-sm font-bold text-white hover:bg-merah-tua">
-        Daftar
-      </Link>
       <button
         type="button"
         onClick={() => setBuka(!buka)}

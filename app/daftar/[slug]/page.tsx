@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         {alasan ? (
           <p className="mt-6 rounded-lg bg-white p-6 font-semibold">{alasan}</p>
         ) : (
-          <FormDaftar namaKompetisi={namaTampil(k)} kompetisiId={k.id} biaya={Number(k.registration_fee)} umum={k.identity_doc === "ktp"} kategori={kategori} rekening={rekening} />
+          <FormDaftar namaKompetisi={namaTampil(k)} kompetisiId={k.id} biaya={Number(k.registration_fee)} umum={k.identity_doc === "ktp"} kategori={kategori} maksPemain={k.max_players ?? 15} maksOfficial={k.max_officials ?? 3} rekening={rekening} />
         )}
       </div>
     </section>

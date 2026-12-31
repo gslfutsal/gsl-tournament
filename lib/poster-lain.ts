@@ -3,7 +3,7 @@ import { areaSponsor, kotak, latar, logoTim, muat, tulis, warnaTulisan, type Gay
 
 type C = CanvasRenderingContext2D;
 type Kepala = Gaya & { kompetisi: string; instagram: string };
-export type BarisGrup = { tim: string; logo: Logo | null; main: number; menang: number; seri: number; kalah: number; sg: number; kartu: number; poin: number; peringkat: number };
+export type BarisGrup = { tim: string; logo: Logo | null; main: number; menang: number; seri: number; kalah: number; gm: number; gk: number; sg: number; kartu: number; poin: number; peringkat: number };
 export type DataKlasemen = Kepala & { grup: { nama: string; lolos: number; baris: BarisGrup[] }[] };
 export type LagaBagan = {
   babak: string; slot: number; status: string; timA: string | null; timB: string | null; logoA: Logo | null; logoB: Logo | null;
@@ -45,7 +45,7 @@ export function klasemen(c: C, d: DataKlasemen, s: Sponsor, h: Huruf) {
   const tinggi = Math.min(n <= 2 ? 330 : 197, (atas - 20 - 312 - jarak * (n - 1)) / n);
   const awal = n <= 2 ? 312 + Math.max(0, (atas - 20 - 312 - tinggi * n - jarak * (n - 1)) / 2) : 312;
   const kepala = tinggi * 0.19;
-  const kolom: [string, number][] = [["MAIN", 635], ["M", 690], ["S", 740], ["K", 790], ["SG", 845], ["KRT", 900], ["PTS", 960]];
+  const kolom: [string, number][] = [["MAIN", 575], ["M", 628], ["S", 673], ["K", 718], ["GM", 768], ["GK", 818], ["SG", 868], ["KRT", 916], ["PTS", 963]];
 
   d.grup.forEach((g, urut) => {
     const y = awal + urut * (tinggi + jarak);
@@ -70,10 +70,10 @@ export function klasemen(c: C, d: DataKlasemen, s: Sponsor, h: Huruf) {
       }
       tulis(c, String(b.peringkat), 125, dasar - f, `800 ${20 * f}px ${h.isi}`, TINTA);
       logoTim(c, b.logo, b.tim, 170, yy + baris / 2, baris - 10, h);
-      tulis(c, b.tim.toUpperCase(), 202, dasar, `italic 800 ${23 * f}px ${h.isi}`, TINTA, 390, "left");
-      const nilai = [b.main, b.menang, b.seri, b.kalah, b.sg > 0 ? `+${b.sg}` : b.sg, b.kartu];
+      tulis(c, b.tim.toUpperCase(), 202, dasar, `italic 800 ${23 * f}px ${h.isi}`, TINTA, 340, "left");
+      const nilai = [b.main, b.menang, b.seri, b.kalah, b.gm, b.gk, b.sg > 0 ? `+${b.sg}` : b.sg, b.kartu];
       nilai.forEach((v, j) => tulis(c, String(v), kolom[j][1], dasar, `600 ${20 * f}px ${h.isi}`, TINTA));
-      tulis(c, String(b.poin), kolom[6][1], dasar, `800 ${24 * f}px ${h.isi}`, MERAH);
+      tulis(c, String(b.poin), kolom[8][1], dasar, `800 ${24 * f}px ${h.isi}`, MERAH);
       c.fillStyle = "#e8eaee";
       c.fillRect(105, yy + baris - 1, 870, 1);
     });

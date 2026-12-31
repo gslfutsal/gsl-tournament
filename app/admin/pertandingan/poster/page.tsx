@@ -86,7 +86,7 @@ export default async function Page({ searchParams }: Props) {
                   lolos: isi[0].lolos,
                   baris: isi.map((b) => ({
                     tim: b.tim, logo: p.logoTim(b.id), main: b.main, menang: b.menang, seri: b.seri, kalah: b.kalah,
-                    sg: b.gm - b.gk, kartu: b.kartu ?? 0, poin: b.poin, peringkat: b.peringkat,
+                    gm: b.gm, gk: b.gk, sg: b.gm - b.gk, kartu: b.kartu ?? 0, poin: b.poin, peringkat: b.peringkat,
                   })),
                 };
               }),

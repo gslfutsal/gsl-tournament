@@ -7,7 +7,9 @@ import { Angka, InfoEvent, kartu } from "@/components/InfoEvent";
 import { site } from "@/lib/data";
 import { biaya, namaStatus, namaTampil, tanggal, urlMedia } from "@/lib/format";
 import { bagikan } from "@/lib/bagikan";
-import { pesertaUmum, satuKompetisiUmum } from "@/lib/publik";
+import { jadwalUmum, pesertaUmum, satuKompetisiUmum } from "@/lib/publik";
+import KartuJuara from "@/components/KartuJuara";
+import { daftarJuara } from "@/lib/juara";
 import TimPeserta from "@/components/TimPeserta";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,6 +30,7 @@ export default async function Page({ params }: Props) {
   const kv = urlMedia(k.kv_path);
   const logo = urlMedia(k.logo_path);
   const peserta = await pesertaUmum(k.id);
+  const juara = daftarJuara((await jadwalUmum()) ?? []).find((j) => j.slug === k.slug);
 
   const info = [
     ["Penyelenggara", site.organisasi],
@@ -55,6 +58,7 @@ export default async function Page({ params }: Props) {
         {poster("hidden lg:block")}
         <div className="mx-auto w-full max-w-2xl lg:max-w-none">
           <InfoEvent k={k} />
+          {juara && <div className="mt-3"><KartuJuara j={juara} /></div>}
           {k.registration_status === "Dibuka" && k.status !== "finished" && (
             <Link href={`/daftar/${k.slug}`} className="mt-3 block rounded-xl bg-merah p-4 text-center font-bold text-white hover:bg-merah-tua">
               Daftarkan Tim

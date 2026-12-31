@@ -24,7 +24,7 @@ type Props = {
   | { jenis: "matchday"; data: { tanggal: string; venue: string; laga: (Tim & { jam: string; babak: string })[] } }
   | {
       jenis: "klasemen";
-      data: { grup: { nama: string; lolos: number; baris: { tim: string; logo: string | null; main: number; menang: number; seri: number; kalah: number; sg: number; kartu: number; poin: number; peringkat: number }[] }[] };
+      data: { grup: { nama: string; lolos: number; baris: { tim: string; logo: string | null; main: number; menang: number; seri: number; kalah: number; gm: number; gk: number; sg: number; kartu: number; poin: number; peringkat: number }[] }[] };
     }
   | {
       jenis: "bagan";

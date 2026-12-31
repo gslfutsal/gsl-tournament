@@ -7,7 +7,8 @@ import { Angka, InfoEvent, kartu } from "@/components/InfoEvent";
 import { site } from "@/lib/data";
 import { biaya, namaStatus, namaTampil, tanggal, urlMedia } from "@/lib/format";
 import { bagikan } from "@/lib/bagikan";
-import { satuKompetisiUmum } from "@/lib/publik";
+import { pesertaUmum, satuKompetisiUmum } from "@/lib/publik";
+import TimPeserta from "@/components/TimPeserta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,6 +27,7 @@ export default async function Page({ params }: Props) {
   const { k, kategori } = hasil;
   const kv = urlMedia(k.kv_path);
   const logo = urlMedia(k.logo_path);
+  const peserta = await pesertaUmum(k.id);
 
   const info = [
     ["Penyelenggara", site.organisasi],
@@ -71,6 +73,8 @@ export default async function Page({ params }: Props) {
             ))}
           </dl>
           {k.description && <p className="mt-4 whitespace-pre-line">{k.description}</p>}
+
+          {peserta && <TimPeserta data={peserta} kuota={k.team_quota} buka={k.registration_status === "Dibuka" && k.status !== "finished"} judul={h2} />}
 
           <h2 className={h2}>Dokumen &amp; jadwal</h2>
           <div className={`${kartu} divide-y divide-gray-100 px-4`}>

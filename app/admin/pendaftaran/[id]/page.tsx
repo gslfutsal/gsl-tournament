@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AturLogoTim from "@/components/AturLogoTim";
 import { wajibStaf } from "@/lib/auth";
 import { hapusPendaftaran, putuskan, putuskanBayar } from "../actions";
 
@@ -52,6 +53,11 @@ export default async function Page({ params, searchParams }: Props) {
 
       <section className={kotak}>
         {tautan.logo && <img src={tautan.logo} alt="Logo tim" className="mb-3 h-24 w-auto" />}
+        {tautan.logo && pemain.length > 0 && (
+          <div key={r.logo_file} className="mb-4">
+            <AturLogoTim regId={id} url={tautan.logo} lama={r.logo_file ?? `${id}/logo.jpg`} />
+          </div>
+        )}
         <p><strong>{r.school}</strong> · {r.competitions?.name}</p>
         <p>Nomor: {r.reg_no}</p>
         <p>Manajer: {r.manager_name} · {r.manager_wa} · {r.manager_email}</p>

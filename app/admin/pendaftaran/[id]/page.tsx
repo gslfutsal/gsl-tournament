@@ -88,7 +88,7 @@ export default async function Page({ params, searchParams }: Props) {
 
       <section className={kotak}>
         {tautan.logo && <img src={tautan.logo} alt="Logo tim" className="mb-3 h-24 w-auto" />}
-        {tautan.logo && pemain.length > 0 && (
+        {tautan.logo && (
           <div key={r.logo_file} className="mb-4">
             <AturLogoTim regId={id} url={tautan.logo} lama={r.logo_file ?? `${id}/logo.jpg`} />
           </div>

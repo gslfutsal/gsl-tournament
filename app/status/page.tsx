@@ -5,8 +5,8 @@ import Captcha from "@/components/Captcha";
 
 type Hasil = { tim: string; sekolah: string; kompetisi: string; status: string; pembayaran: string; catatan: string | null };
 
-const status: Record<string, string> = { menunggu: "Menunggu verifikasi", disetujui: "Disetujui (resmi terdaftar)", ditolak: "Ditolak" };
-const bayar: Record<string, string> = { menunggu: "Menunggu pengecekan", lunas: "Lunas", ditolak: "Ditolak", gratis: "Gratis" };
+const status: Record<string, string> = { booking: "DP sedang diperiksa", menunggu: "Menunggu verifikasi", disetujui: "Disetujui (resmi terdaftar)", ditolak: "Ditolak" };
+const bayar: Record<string, string> = { menunggu: "Menunggu pengecekan", dp: "DP diterima, menunggu pelunasan", lunas: "Lunas", ditolak: "Ditolak", gratis: "Gratis" };
 const input = "w-full rounded border border-gray-300 px-3 py-3 font-normal";
 
 export default function Page() {

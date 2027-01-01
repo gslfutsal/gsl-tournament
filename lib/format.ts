@@ -12,6 +12,7 @@ export type Kompetisi = {
   poster_sponsor_ids?: string[] | null;
   max_players?: number;
   max_officials?: number;
+  dp_days?: number | null;
   team_quota: number | null;
   duration_days: number | null;
   start_date: string | null;
@@ -68,3 +69,20 @@ export const biaya = (k: Kompetisi) =>
 
 export const urlMedia = (p: string | null) =>
   p ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/media/${p}` : null;
+
+export const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+
+// DP = setengah biaya pendaftaran. Batas pelunasan = H-sekian sebelum tanggal mulai.
+export const jumlahDp = (biaya: number) => Math.floor(biaya / 2);
+export const batasDp = (k: Kompetisi) => {
+  if (k.dp_days === null || k.dp_days === undefined || !k.start_date) return null;
+  const d = new Date(`${k.start_date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - k.dp_days);
+  return d.toISOString().slice(0, 10);
+};
+export const tanggalPanjang = tgl;
+export const dpTersedia = (k: Kompetisi) => {
+  if (k.dp_days === null || k.dp_days === undefined || !Number(k.registration_fee)) return false;
+  const batas = batasDp(k);
+  return !batas || new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) <= batas; // WIB
+};

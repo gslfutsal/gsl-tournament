@@ -20,7 +20,7 @@ export default async function Page() {
     kartu.push(
       { label: "Tim terdaftar (disetujui)", nilai: angka(await tim().eq("status", "disetujui")) },
       { label: "Menunggu verifikasi", nilai: angka(await tim().eq("status", "menunggu")) },
-      { label: "Pembayaran belum lunas", nilai: angka(await tim().in("status", ["menunggu", "disetujui"]).in("payment_status", ["menunggu", "ditolak"])) },
+      { label: "Pembayaran belum lunas", nilai: angka(await tim().in("status", ["booking", "menunggu", "disetujui"]).in("payment_status", ["menunggu", "dp", "ditolak"])) },
     );
   }
   if (lihatPemain) {

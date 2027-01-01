@@ -27,6 +27,7 @@ const berkas = [
 
 const faq = [
   ["Berapa jumlah pemain dan official?", "Minimal 10 pemain dengan tepat 2 kiper. Batas maksimal pemain dan official berbeda tiap turnamen dan tertulis di formulir. Nomor punggung tidak boleh sama."],
+  ["Bisa bayar DP dulu?", "Bisa, pada turnamen yang membuka pilihan DP di formulirnya. DP sebesar setengah biaya pendaftaran. Slot diamankan setelah DP diverifikasi, lalu panitia mengirim link lewat WhatsApp untuk mengisi data pemain dan melunasi. DP hangus jika tim batal atau lewat batas pelunasan."],
   ["Apakah perlu membuat akun?", "Tidak. Cukup isi formulir pendaftaran."],
   ["Foto saya terlalu besar, apakah harus diperkecil dulu?", "Tidak perlu. Formulir memperkecil foto secara otomatis sebelum diunggah."],
   ["Data salah atau ada pergantian pemain, bagaimana?", "Perubahan setelah formulir terkirim hanya bisa dilakukan admin. Hubungi admin dengan menyebutkan nomor registrasi."],

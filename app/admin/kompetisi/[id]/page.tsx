@@ -92,6 +92,11 @@ export default async function Page({ params, searchParams }: Props) {
         </p>
         {isian("Lokasi / venue", "venue")}
         {isian("Biaya pendaftaran (Rp, angka saja)", "registration_fee", "number", 0)}
+        <label className="font-semibold">
+          DP setengah biaya: pelunasan H- berapa hari?
+          <input name="dp_days" type="number" min={0} max={60} defaultValue={k.dp_days ?? ""} placeholder="Kosongkan = tanpa DP" className={input} />
+          <span className="block text-sm font-normal text-gray-600">Contoh: 7 artinya paling lambat 7 hari sebelum tanggal mulai. Isi juga tanggal mulai.</span>
+        </label>
         {pilih("Status pendaftaran", "registration_status", statusDaftar)}
         {pilih("Format pertandingan", "match_format", formatLaga)}
         <label className="font-semibold">

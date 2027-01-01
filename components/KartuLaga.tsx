@@ -1,10 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { waktuWib, type Laga } from "@/lib/laga";
-
-// Garis lapangan tipis di dalam kotak pertandingan
-const lapangan = `url("data:image/svg+xml,${encodeURIComponent(
-  "<svg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='2' stroke-opacity='0.14'><rect width='100%' height='100%'/><line x1='50%' y1='0' x2='50%' y2='100%'/><circle cx='50%' cy='50%' r='38'/><rect y='14%' width='13%' height='72%'/><rect x='87%' y='14%' width='13%' height='72%'/><rect y='32%' width='5%' height='36%'/><rect x='95%' y='32%' width='5%' height='36%'/></svg>",
-)}")`;
+import { lapangan } from "@/lib/lapangan";
 
 // Kalau tim belum punya logo, server mengirim gambar huruf awalnya.
 function LogoTim({ id, nama }: { id: string | null; nama: string | null }) {

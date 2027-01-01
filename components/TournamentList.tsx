@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { lapangan } from "@/lib/lapangan";
 import { biaya, namaStatus, namaTampil, tanggal, urlMedia, type Kompetisi } from "@/lib/format";
 
 const pilihan = ["Semua", "Akan datang", "Berlangsung", "Selesai"];
@@ -36,13 +37,14 @@ export default function TournamentList({ items, samping, idSamping }: { items: K
       )}
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {hasil.map((k) => (
-          <li key={k.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_4px_18px_#00000012]">
+          <li key={k.id} className="angkat flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_4px_18px_#00000012]">
             <Link href={`/tournaments/${k.slug}`} tabIndex={-1} aria-hidden="true">
               {k.kv_path ? (
                 <img src={urlMedia(k.kv_path)!} alt="" loading="lazy" className="aspect-[4/5] w-full bg-abu object-contain" />
               ) : (
-                <span className="flex aspect-[4/5] w-full items-center justify-center bg-merah p-6 text-center font-judul text-3xl font-extrabold uppercase text-white">
-                  {namaTampil(k)}
+                <span className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden bg-gradient-to-br from-merah via-merah-tua to-[#3d050a] p-6 text-center font-judul text-3xl font-extrabold uppercase text-white">
+                  <span className="absolute inset-3" style={{ backgroundImage: lapangan }} />
+                  <span className="relative rounded-lg bg-[#3d050a]/70 px-3 py-2 [overflow-wrap:anywhere]">{namaTampil(k)}</span>
                 </span>
               )}
             </Link>

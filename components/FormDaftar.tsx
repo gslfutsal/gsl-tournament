@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { jumlahDp, rupiah, tanggalPanjang, type Kategori } from "@/lib/format";
 import { kecilkan } from "@/lib/gambar";
@@ -35,9 +35,62 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
   const berkasBayar = mode === "lengkap" ? "lunas" : "bukti";
   const teksBatas = batas ? `paling lambat ${tanggalPanjang(batas)}` : "sesuai batas yang akan diumumkan panitia";
 
+  // Formulir bertahap. Semua isian tetap ada di halaman, hanya disembunyikan.
+  const tahap = [...(isiTim ? ["tim"] : []), ...(isiPemain ? ["pemain"] : []), "bayar"];
+  const namaTahap: Record<string, string> = { tim: "Tim", pemain: "Pemain", bayar: bayar > 0 ? "Bayar & kirim" : "Kirim" };
+  const [ke, setKe] = useState(0);
+  const [terbuka, setTerbuka] = useState<number[]>([1]);
+  const [ringkas, setRingkas] = useState<Record<number, { nama: string; lengkap: boolean }>>({});
+  const formulir = useRef<HTMLFormElement>(null);
+  const aktif = tahap[ke];
+
+  function pindah(n: number) {
+    setGalat("");
+    setToken("");
+    setKe(n);
+    formulir.current?.scrollIntoView({ block: "start" });
+  }
+
+  // Tandai pemain yang isiannya sudah lengkap
+  function periksaPemain() {
+    const hasil: Record<number, { nama: string; lengkap: boolean }> = {};
+    formulir.current?.querySelectorAll<HTMLElement>("[data-pemain]").forEach((kartu) => {
+      const isian = Array.from(kartu.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input,select"));
+      const i = Number(kartu.dataset.pemain);
+      hasil[i] = {
+        nama: isian.find((x) => x.name === `p${i}-name`)?.value.trim() ?? "",
+        lengkap: isian.every((x) => x.validity.valid),
+      };
+    });
+    setRingkas(hasil);
+  }
+
+  // true bila tahap ini sudah benar; kalau belum, tunjukkan isian yang kurang
+  function tahapBenar(n: number) {
+    const bagian = formulir.current?.querySelector<HTMLElement>(`[data-tahap="${tahap[n]}"]`);
+    const salah = Array.from(bagian?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input,select") ?? []).find((x) => !x.checkValidity());
+    let pesanSalah = "";
+    if (!salah && tahap[n] === "pemain") {
+      const f = new FormData(formulir.current!);
+      if (pemain.filter((i) => f.get(`p${i}-position`) === "Kiper").length !== 2) pesanSalah = "Harus ada tepat 2 kiper.";
+      else if (new Set(pemain.map((i) => Number(f.get(`p${i}-number`)))).size !== pemain.length) pesanSalah = "Nomor punggung tidak boleh sama.";
+    }
+    if (!salah && !pesanSalah) return true;
+    setKe(n);
+    const kartu = salah?.closest<HTMLElement>("[data-pemain]");
+    if (kartu) setTerbuka((t) => [...new Set([...t, Number(kartu.dataset.pemain)])]);
+    setGalat(pesanSalah || "Masih ada isian yang belum lengkap.");
+    setTimeout(() => salah?.reportValidity(), 100); // tunggu bagiannya tampil
+    return false;
+  }
+
+  const lanjut = () => { if (tahapBenar(ke)) pindah(ke + 1); };
+
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    if (ke < tahap.length - 1) return lanjut();
+    for (let n = 0; n < tahap.length; n++) if (!tahapBenar(n)) return;
+    const f = new FormData(formulir.current!);
     const t = (n: string) => String(f.get(n) ?? "").trim();
     setGalat("");
 
@@ -168,8 +221,15 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
   const kecil = "min-h-11 rounded border border-gray-300 px-4 font-semibold";
 
   return (
-    <form onSubmit={kirim} className="mt-8 space-y-6">
-      {isiTim && <>
+    <form ref={formulir} onSubmit={kirim} onChange={periksaPemain} noValidate className="mt-8 scroll-mt-24 space-y-6">
+      <ol aria-label="Tahapan pendaftaran" className="grid grid-flow-col auto-cols-fr gap-2">
+        {tahap.map((t, n) => (
+          <li key={t} aria-current={n === ke ? "step" : undefined} className={`border-t-4 pt-2 text-sm font-bold ${n <= ke ? "border-merah text-merah" : "border-gray-300 text-gray-500"}`}>
+            {n < ke ? "✓" : n + 1}. {namaTahap[t]}
+          </li>
+        ))}
+      </ol>
+      {isiTim && <div data-tahap="tim" hidden={aktif !== "tim"} className="space-y-6">
       <fieldset className={`${kotak} grid gap-4 sm:grid-cols-2`}>
         <legend className="px-1 font-bold">Data tim</legend>
         {teks(umum ? "Asal tim atau instansi" : "Nama sekolah", "school", "text", { maxLength: 120 })}
@@ -192,14 +252,22 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
         {teks("Nomor WhatsApp", "manager_wa", "tel", { maxLength: 20 })}
         {teks("Email", "manager_email", "email", { maxLength: 254 })}
       </fieldset>
-      </>}
+      </div>}
 
-      {isiPemain && <>
+      {isiPemain && <div data-tahap="pemain" hidden={aktif !== "pemain"} className="space-y-4">
 
       <p className="font-semibold">Pemain: {pemain.length} dari maksimal {maksPemain} (minimal 10, termasuk tepat 2 kiper)</p>
-      {pemain.map((i, n) => (
-        <fieldset key={i} className={`${kotak} grid gap-4 sm:grid-cols-2`}>
-          <legend className="px-1 font-bold">Pemain {n + 1}</legend>
+      {pemain.map((i, n) => {
+        const buka = terbuka.includes(i);
+        const r = ringkas[i];
+        return (
+          <div key={i} data-pemain={i} className="min-w-0 rounded-lg border border-gray-200 bg-white">
+            <button type="button" aria-expanded={buka} onClick={() => { setTerbuka(buka ? terbuka.filter((x) => x !== i) : [...terbuka, i]); periksaPemain(); }} className="flex min-h-14 w-full items-center justify-between gap-3 px-5 text-left">
+              <span className="min-w-0 truncate font-bold">Pemain {n + 1}{r?.nama ? ` · ${r.nama}` : ""}</span>
+              <span className={`shrink-0 text-sm font-semibold ${r?.lengkap ? "text-green-700" : "text-gray-500"}`}>{r?.lengkap ? "✓ Lengkap" : "Belum lengkap"} {buka ? "▲" : "▼"}</span>
+            </button>
+            <fieldset hidden={!buka} aria-label={`Pemain ${n + 1}`} className="border-t border-gray-200 p-5">
+              <div className="grid gap-4 sm:grid-cols-2">
           {teks("Nama lengkap", `p${i}-name`, "text", { maxLength: 100 })}
           {teks("Tempat lahir", `p${i}-birth_place`, "text", { maxLength: 80 })}
           {teks("Tanggal lahir", `p${i}-birth_date`, "date", { min: "1990-01-01" })}
@@ -218,10 +286,13 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
               Hapus pemain ini
             </button>
           )}
-        </fieldset>
-      ))}
+              </div>
+            </fieldset>
+          </div>
+        );
+      })}
       {pemain.length < maksPemain && (
-        <button type="button" onClick={() => setPemain([...pemain, Math.max(...pemain) + 1])} className={kecil}>+ Tambah pemain</button>
+        <button type="button" onClick={() => { const baru = Math.max(...pemain) + 1; setPemain([...pemain, baru]); setTerbuka([...terbuka, baru]); }} className={kecil}>+ Tambah pemain</button>
       )}
 
       {maksOfficial > 0 && <p className="font-semibold">Official: maksimal {maksOfficial} orang</p>}
@@ -238,8 +309,9 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
         <button type="button" onClick={() => setOfficial([...official, Math.max(0, ...official) + 1])} className={kecil}>+ Tambah official</button>
       )}
 
-      </>}
+      </div>}
 
+      <div data-tahap="bayar" hidden={aktif !== "bayar"} className="space-y-6">
       <fieldset className={kotak}>
         <legend className="px-1 font-bold">Pembayaran</legend>
         {mode === "dp" && <p className="mb-2">Biaya pendaftaran {rupiah(biaya)}. Bayar DP sekarang, sisanya {rupiah(biaya - bayar)} dilunasi {teksBatas}.</p>}
@@ -268,12 +340,22 @@ export default function FormDaftar({ namaKompetisi, kompetisiId, biaya, umum, ka
         <input type="checkbox" name="setuju" required className="mt-1 h-5 w-5 shrink-0" />
         <span>Saya menyatakan data ini benar, orang tua atau wali setiap peserta di bawah umur sudah menyetujui pendaftaran, dan data boleh dipakai panitia untuk keperluan turnamen ini sesuai <Link href="/privasi" target="_blank" className="font-semibold text-merah underline">Kebijakan Privasi</Link>.</span>
       </label>
-      <Captcha key={ulang} onToken={setToken} />
+      {aktif === "bayar" && <Captcha key={ulang} onToken={setToken} />}
+      </div>
       {galat && <p role="alert" className="rounded border border-merah bg-white p-3 font-semibold text-merah">{galat}</p>}
       {proses && <p role="status" className="font-semibold">{proses}</p>}
-      <button type="submit" disabled={Boolean(proses)} className="w-full rounded bg-merah px-6 py-4 font-bold text-white disabled:opacity-60">
-        {mode === "dp" ? "Kirim bukti DP" : mode === "lengkap" ? "Kirim data pemain" : "Kirim pendaftaran"}
-      </button>
+      <div className="flex gap-3">
+        {ke > 0 && (
+          <button type="button" onClick={() => pindah(ke - 1)} disabled={Boolean(proses)} className="rounded border-2 border-tinta px-6 py-3.5 font-bold disabled:opacity-60">Kembali</button>
+        )}
+        {ke < tahap.length - 1 ? (
+          <button key="lanjut" type="button" onClick={lanjut} className="flex-1 rounded bg-merah px-6 py-4 font-bold text-white">Lanjut</button>
+        ) : (
+          <button key="kirim" type="submit" disabled={Boolean(proses)} className="flex-1 rounded bg-merah px-6 py-4 font-bold text-white disabled:opacity-60">
+            {mode === "dp" ? "Kirim bukti DP" : mode === "lengkap" ? "Kirim data pemain" : "Kirim pendaftaran"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

@@ -11,7 +11,7 @@ export default function TombolWA({ nomor, instagram }: { nomor: string | null; i
   const path = usePathname();
   if (path.startsWith("/admin") || path.startsWith("/login")) return null;
   return (
-    <div className="tanpa-cetak fixed bottom-5 right-4 z-50 flex flex-col items-end gap-3">
+    <div className="tombol-melayang tanpa-cetak fixed bottom-5 right-4 z-50 flex flex-col items-end gap-3">
       {instagram && (
         <a href={`https://www.instagram.com/${instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram GSL" className="group flex items-center gap-3">
           <span className={`${label} text-[#b0206a]`}>Instagram</span>

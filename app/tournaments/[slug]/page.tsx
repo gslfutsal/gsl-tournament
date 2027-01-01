@@ -115,6 +115,11 @@ export default async function Page({ params }: Props) {
           )}
         </div>
       </div>
+      {k.registration_status === "Dibuka" && k.status !== "finished" && (
+        <div className="bar-daftar tanpa-cetak fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 p-3 lg:hidden">
+          <Link href={`/daftar/${k.slug}`} className="block rounded-xl bg-merah p-3.5 text-center font-bold text-white">Daftarkan Tim</Link>
+        </div>
+      )}
     </article>
   );
 }

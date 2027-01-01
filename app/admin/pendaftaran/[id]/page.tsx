@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import AturLogoTim from "@/components/AturLogoTim";
 import { wajibStaf } from "@/lib/auth";
 import { site } from "@/lib/data";
-import { hapusPendaftaran, putuskan, putuskanBayar } from "../actions";
+import { hapusPendaftaran, putuskan, putuskanBayar, putuskanDp } from "../actions";
+import { batasDp, jumlahDp, rupiah, tanggalPanjang } from "@/lib/format";
 
 type Pemain = { id: string; idx: number; name: string; birth_place: string; birth_date: string; position: string; number: number; foto_path: string; kartu_path: string };
 type Official = { id: string; name: string; role: string; wa: string };
@@ -34,6 +35,7 @@ export default async function Page({ params, searchParams }: Props) {
   const berkas: [string, string][] = [
     ["logo", r.logo_file ?? `${id}/logo.jpg`],
     ["bukti", r.bukti_file ?? `${id}/bukti.jpg`],
+    ["lunas", `${id}/lunas.jpg`],
     ...pemain.flatMap((p): [string, string][] => [[`foto-${p.idx}`, p.foto_path], [`kartu-${p.idx}`, p.kartu_path]]),
   ];
   const tautan: Record<string, string> = {};
@@ -46,11 +48,23 @@ export default async function Page({ params, searchParams }: Props) {
   const lihat = (n: string, label: string) =>
     tautan[n] && <a href={tautan[n]} target="_blank" rel="noreferrer" className="font-semibold text-merah underline">{label}</a>;
 
+  // Tim yang membayar DP
+  const booking = r.status === "booking";
+  const tungguPemain = r.dp && r.dp_paid && r.status === "menunggu" && r.payment_status === "dp" && pemain.length === 0;
+  const batas = r.dp && r.competitions ? batasDp(r.competitions) : null;
+  const lewat = batas !== null && new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10) > batas;
+  const link = `${site.alamatWeb}/lengkapi/${r.dp_token}`;
+  const sisa = rupiah(Number(r.fee) - jumlahDp(Number(r.fee)));
+
   // Pesan WhatsApp siap kirim, mengikuti status yang tersimpan sekarang.
   const kabar = [
     `Halo ${r.manager_name}, kami dari panitia ${r.competitions?.name ?? site.nama}.`,
     "",
-    r.status === "disetujui"
+    tungguPemain
+      ? `DP tim *${r.team}* (${r.school}) sudah kami terima, slot Anda aman.\n\nSilakan isi data pemain dan unggah bukti pelunasan ${sisa}${batas ? ` paling lambat ${tanggalPanjang(batas)}` : ""} lewat link ini (khusus tim Anda, jangan dibagikan):\n${link}\n\nDP hangus jika lewat batas atau tim batal.`
+      : booking
+      ? `Bukti DP tim *${r.team}* (${r.school}) sudah kami terima dan *sedang diperiksa*.`
+      : r.status === "disetujui"
       ? `Pendaftaran tim *${r.team}* (${r.school}) sudah *DISETUJUI*. Tim Anda resmi terdaftar.`
       : r.status === "ditolak"
         ? `Mohon maaf, pendaftaran tim *${r.team}* (${r.school}) *belum dapat kami terima*.`
@@ -83,7 +97,7 @@ export default async function Page({ params, searchParams }: Props) {
         <p>Nomor: {r.reg_no}</p>
         <p>Manajer: {r.manager_name} · {r.manager_wa} · {r.manager_email}</p>
         <p>Status: <strong>{r.status}</strong></p>
-        <p>Pembayaran: <strong>{r.payment_status}</strong>{r.fee > 0 && ` · Rp${Number(r.fee).toLocaleString("id-ID")}`} {lihat("bukti", "Lihat bukti transfer")}</p>
+        <p>Pembayaran: <strong>{r.payment_status}</strong>{r.fee > 0 && ` · Rp${Number(r.fee).toLocaleString("id-ID")}`} {lihat("bukti", r.dp ? "Lihat bukti DP" : "Lihat bukti transfer")} {r.dp && lihat("lunas", "Lihat bukti pelunasan")}</p>
       </section>
 
       {pemain.length > 0 && (
@@ -114,7 +128,29 @@ export default async function Page({ params, searchParams }: Props) {
         </section>
       )}
 
-      {r.payment_status !== "gratis" && (
+      {booking && (
+        <form action={putuskanDp} className={`${kotak} flex flex-wrap items-center gap-2`}>
+          <input type="hidden" name="id" value={id} />
+          <strong className="w-full">DP {rupiah(jumlahDp(Number(r.fee)))} (Finance Admin / Super Admin)</strong>
+          <p className="w-full text-sm">Periksa bukti transfer dulu. Kalau diterima, slot tim ini langsung terpakai.</p>
+          <button type="submit" name="keputusan" value="terima" className="rounded bg-merah px-6 py-3 font-bold text-white">DP diterima</button>
+          <button type="submit" name="keputusan" value="tolak" className={tombol}>Tolak DP</button>
+        </form>
+      )}
+
+      {tungguPemain && (
+        <section className={kotak}>
+          <p className="font-bold">Menunggu tim mengisi pemain dan pelunasan</p>
+          <p className="mt-1">Batas: {batas ? tanggalPanjang(batas) : "tanggal turnamen belum diisi"}</p>
+          {lewat ? (
+            <p role="alert" className="mt-2 font-semibold text-merah">Sudah lewat batas, link tidak berlaku lagi. Tekan &quot;Tolak&quot; di bawah untuk melepas slot (DP hangus).</p>
+          ) : (
+            <p className="mt-2 text-sm [overflow-wrap:anywhere]">Link khusus tim ini: <a href={link} className="font-semibold text-merah underline">{link}</a><br />Kirim lewat tombol &quot;Kabari lewat WA&quot;.</p>
+          )}
+        </section>
+      )}
+
+      {!booking && !tungguPemain && r.payment_status !== "gratis" && (
         <form action={putuskanBayar} className={`${kotak} flex flex-wrap items-center gap-2`}>
           <input type="hidden" name="id" value={id} />
           <strong className="w-full">Pembayaran (Finance Admin / Super Admin)</strong>
@@ -124,7 +160,7 @@ export default async function Page({ params, searchParams }: Props) {
         </form>
       )}
 
-      <form action={putuskan} className={kotak}>
+      {!booking && <form action={putuskan} className={kotak}>
         <input type="hidden" name="id" value={id} />
         <label className="block font-semibold">
           Catatan untuk tim (tampil di cek status)
@@ -135,7 +171,7 @@ export default async function Page({ params, searchParams }: Props) {
           <button type="submit" name="keputusan" value="ditolak" className={tombol}>Tolak</button>
           <button type="submit" name="keputusan" value="menunggu" className={tombol}>Kembalikan ke menunggu</button>
         </div>
-      </form>
+      </form>}
 
       {waManajer && (
         <section className={kotak}>

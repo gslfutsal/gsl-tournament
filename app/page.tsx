@@ -32,6 +32,10 @@ const terdekat = (items: Kompetisi[] | null) =>
   items?.find((k) => k.status === "ongoing") ??
   items?.filter((k) => k.status === "upcoming").sort((a, b) => (a.start_date ?? "9999").localeCompare(b.start_date ?? "9999"))[0];
 
+// Selisih hari dari hari ini (WIB) ke tanggal mulai
+const selisihHari = (t: string) =>
+  Math.round((Date.parse(`${t}T00:00:00Z`) - Date.parse(`${new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10)}T00:00:00Z`)) / 86_400_000);
+
 export async function generateMetadata(): Promise<Metadata> {
   const utama = pilihUtama(await kompetisiUmum());
   const judul = utama ? namaTampil(utama) : site.nama;
@@ -47,6 +51,8 @@ export default async function Home() {
   const judul = teks?.hero_title || (utama ? namaTampil(utama) : `${site.judul} ${site.judulAksen}`);
   const subjudul = teks?.hero_subtitle || (utama ? [tanggal(utama), utama.venue].filter(Boolean).join(" · ") : site.deskripsi);
   const teksKhusus = Boolean(teks?.hero_title || teks?.hero_subtitle);
+  const hari = utama?.status === "upcoming" && utama.start_date ? selisihHari(utama.start_date) : 0;
+  const mundur = hari > 0 && <p className="mb-4 inline-block rounded-full bg-[#ffe3a1] px-4 py-1.5 text-sm font-extrabold text-tinta">{hari} hari menuju kick-off</p>;
   const adaLaga = Boolean(laga?.some((l) => l.status === "selesai" || l.waktu));
   const dekat = terdekat(items);
   const pesertaDekat = dekat ? await pesertaUmum(dekat.id) : null;
@@ -56,6 +62,7 @@ export default async function Home() {
       <section className="relative hidden h-[34rem] text-white lg:block xl:h-[38rem]">
         <Slideshow foto={foto} />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center px-5">
+          {mundur && <div>{mundur}</div>}
           <h1 className="max-w-3xl font-judul text-7xl font-extrabold uppercase leading-[0.98]">{judul}</h1>
           <p className="mt-5 max-w-2xl text-xl">{subjudul}</p>
           <div className="mt-8 flex gap-3">
@@ -77,6 +84,7 @@ export default async function Home() {
           </section>
         )}
         <section className="bg-gradient-to-br from-merah to-merah-tua px-4 pb-6 pt-5 text-center text-white">
+          {mundur && <div>{mundur}</div>}
           <p className="inline-block rounded-full border border-emas px-4 py-1 text-sm font-bold text-[#ffe3a1]">
             {utama ? "Turnamen unggulan" : site.organisasi}
           </p>
@@ -119,19 +127,19 @@ export default async function Home() {
         <SponsorBerjalan sponsor={sponsor} />
       </section>}
 
-      <section className="bg-abu py-14">
+      <section className="muncul bg-abu py-14">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={`${h2} mb-6`}>Turnamen GSL</h2>
           <TournamentList items={items} samping={dekat && <TurnamenTerdekat k={dekat} data={pesertaDekat} />} idSamping={dekat?.id} />
         </div>
       </section>
 
-      {adaLaga && <section id="pertandingan" className="mx-auto max-w-7xl px-5 py-16">
+      {adaLaga && <section id="pertandingan" className="muncul mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Pusat pertandingan</h2>
         <MatchCenter laga={laga ?? []} />
       </section>}
 
-      <section id="daftar" className="bg-tinta py-16 text-white">
+      <section id="daftar" className="muncul bg-tinta py-16 text-white">
         <div className="mx-auto max-w-7xl px-5">
           <h2 className={h2}>Cara mendaftarkan tim</h2>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -150,7 +158,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {berita.length > 0 && <section id="berita" className="mx-auto max-w-7xl px-5 py-16">
+      {berita.length > 0 && <section id="berita" className="muncul mx-auto max-w-7xl px-5 py-16">
         <h2 className={h2}>Berita &amp; dokumentasi</h2>
         <ul className="mt-6 grid gap-5 sm:grid-cols-3">{berita.map((b) => <KartuBerita key={b.id} b={b} />)}</ul>
         <div className="mt-6 flex flex-wrap gap-5 font-semibold text-merah underline">

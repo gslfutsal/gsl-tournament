@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { supabase, superAdmin, peran } = await wajibStaf();
   const bolehEkspor = peran.some((p) => ["super_admin", "registration_admin", "event_admin"].includes(p));
   const { status } = await searchParams;
-  const pilihan = ["menunggu", "disetujui", "ditolak"];
+  const pilihan = ["booking", "menunggu", "disetujui", "ditolak"];
   let q = supabase
     .from("registrations")
     .select("id,reg_no,school,team,status,payment_status,competitions(name)")
@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <div className="mt-4 flex flex-wrap gap-2">
         {["", ...pilihan].map((p) => (
           <Link key={p} href={p ? `/admin/pendaftaran?status=${p}` : "/admin/pendaftaran"} className="rounded border border-gray-300 bg-white px-4 py-2.5 font-semibold capitalize">
-            {p || "Semua"}
+            {p === "booking" ? "Cek DP" : p || "Semua"}
           </Link>
         ))}
       </div>
@@ -44,7 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-5">
             <div>
               <p className="font-bold">{r.team} · {r.school}</p>
-              <p className="text-sm text-gray-600">{r.reg_no} · {r.competitions?.name} · {r.status} · bayar: {r.payment_status}</p>
+              <p className="text-sm text-gray-600">{r.reg_no} · {r.competitions?.name} · {r.status === "booking" ? "cek DP" : r.status} · bayar: {r.payment_status}</p>
             </div>
             <Link href={`/admin/pendaftaran/${r.id}`} className="rounded border-2 border-tinta px-5 py-2.5 font-bold">Periksa</Link>
           </li>
